@@ -163,33 +163,6 @@ public final class RowMatcher {
         return moved;
     }
 
-    /**
-     * Detects a fixed element at the bottom of the viewport (an app's bottom toolbar, a tab bar,
-     * a floating action bar). Those rows look identical in both frames even though the content
-     * above them scrolled, exactly like the app bar at the top.
-     *
-     * @return number of identical rows at the end of the band, capped by {@code maxRows}
-     */
-    public static int fixedSuffixRows(FrameSignature prev, FrameSignature cur, int maxRows) {
-        if (prev == null || cur == null) {
-            return 0;
-        }
-        if (prev.width != cur.width || prev.bandHeight() != cur.bandHeight()) {
-            return 0;
-        }
-        int bandHeight = cur.bandHeight();
-        int limit = Math.min(Math.max(0, maxRows), bandHeight);
-        int rows = 0;
-        for (int i = 1; i <= limit; i++) {
-            int row = bandHeight - i;
-            if (rowMatches(prev, row, cur, row)) {
-                rows++;
-            } else {
-                break;
-            }
-        }
-        return rows;
-    }
 
     private static int search(FrameSignature prev, FrameSignature cur, boolean[] moved,
                               int low, int high) {

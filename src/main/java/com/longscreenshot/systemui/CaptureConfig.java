@@ -88,10 +88,6 @@ final class CaptureConfig {
         return bandTop + usable * 55 / 100;
     }
 
-    int swipeX(int screenWidth) {
-        return screenWidth / 2;
-    }
-
     int swipeFromY(int screenHeight) {
         return (int) (screenHeight * 0.72f);
     }

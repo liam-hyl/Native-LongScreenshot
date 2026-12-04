@@ -175,9 +175,12 @@ Intent(context, LongScreenshotActivity.class)
 它重写了 `getWidth/getHeight/getTop/getBottom/getPageHeight/getDrawable/toBitmap/release`
 （全部直接读写 `mBitmap`，`release()` 空实现，不触碰 `ImageTileSet`）。
 
-因此模块的做法是：**保留预览 Activity 里已有的那个 `BitmapScreenshot` 实例**（`mLongScreenshot` 字段），
-把它的 `mBitmap/mBitmapDrawable` 换成拼接结果，再放回 `LongScreenshotData.mLongScreenshot`，
-然后用原生 `createLongScreenshotIntent` 重新拉起同一个 Activity。
+因此模块的做法是：截图时只把预览 Activity **退到后台**（`moveTaskToBack`），完成后用
+`moveTaskToFront`（本机为 5 参 `(IApplicationThread, String, int, int, Bundle)`）或
+`FLAG_ACTIVITY_REORDER_TO_FRONT` 把它拉回前台，直接替换 `mPreview` 的 Drawable，并同步
+`BitmapScreenshot` 的 `mBitmap/mBitmapDrawable` 与裁剪层（`updateImageDimensions()`）。
+只有该 Activity 已被系统回收时，才把包装对象放回 `LongScreenshotData.mLongScreenshot` 并用
+`createLongScreenshotIntent` 拉起一个新实例；两条路都失败则直接写相册，避免丢图。
 
 `LongScreenshotData`（`:screenshot` 进程内的 DI 单例）字段：
 

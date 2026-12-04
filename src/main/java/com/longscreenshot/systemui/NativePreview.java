@@ -7,7 +7,6 @@ import android.content.Context;
 import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.drawable.BitmapDrawable;
-import android.net.Uri;
 import android.view.View;
 import android.widget.ImageView;
 
@@ -219,7 +218,7 @@ final class NativePreview {
         }
     }
 
-    /** Closes the notification shade if the user pulled it down to press "停止". */
+    /** Closes the shade in case the user pulled it down during the capture. */
     private static void collapsePanels(Context context) {
         try {
             Object statusBarManager = context.getSystemService(Context.STATUS_BAR_SERVICE);

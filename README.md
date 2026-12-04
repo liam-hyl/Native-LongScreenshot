@@ -155,8 +155,9 @@ lsposed-module/
 │   ├── FrameStitcher / CompositeBuffer # stitching and memory ceiling
 │   ├── NativePreview.java             # in-place preview reuse / gallery fallback
 │   ├── MediaStoreSaver.java           # direct gallery save (fallback)
-│   ├── CaptureNotifier.java           # progress notification + volume-key stop
-│   ├── StopChannel.java               # SystemUI ↔ system_server capture-window handshake
+│   ├── CaptureControl.java            # stop receiver + capture window (no notification)
+│   ├── StopChannel.java               # capture-window handshake + system_server hook marker
+│   ├── GpuLimits.java                 # probes GL_MAX_TEXTURE_SIZE for the export height cap
 │   ├── Tasks.java                     # brings the preview task back to the front
 │   ├── SystemUiFacade.java            # activity field / insets / intent reflection
 │   ├── Reflect.java / ModuleLog.java / Ui.java / CaptureConfig.java / Bitmaps.java / FrameReader.java

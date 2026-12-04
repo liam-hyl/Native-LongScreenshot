@@ -37,14 +37,6 @@ final class CompositeBuffer {
         return bitmap.getHeight() - usedRows;
     }
 
-    int maxHeight() {
-        return bitmap.getHeight();
-    }
-
-    Bitmap raw() {
-        return bitmap;
-    }
-
     /** Draws the first frame from row 0 up to {@code bottom} (status bar included once). */
     void appendFull(Bitmap frame, int bottom) {
         int rows = Math.min(Math.min(bottom, frame.getHeight()), bitmap.getHeight());

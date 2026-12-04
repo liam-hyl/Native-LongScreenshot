@@ -30,8 +30,7 @@
 2. 打开 **LSPosed 管理器 → 模块 → 长截屏 (SystemUI)**，启用模块。
 3. 勾选作用域：模块已通过 `xposedscope` 声明**推荐作用域**，模块页会直接显示
    「系统界面 / System UI」（`com.android.systemui`）与「系统框架 / System Framework」（`android`），
-   **两个都是必需的**：「系统框架」里的 Hook 负责音量键停止，开机后模块会校验它是否加载
-   （没加载时点击长截屏会直接提示并中止，不会进入一个停不下来的截图）。
+   **两个都是必需的**：「系统框架」里的 Hook 负责音量键停止，开机后模块会校验它是否加载。
 4. 重启（或至少 `killall com.android.systemui` 让 SystemUI 重启，LSPosed 会重新注入）。
 
 ### 验证是否生效
@@ -55,8 +54,7 @@ I LongSS: long-screenshot button injected (parent=androidx.constraintlayout.widg
 1. 电源键 + 音量下键截图，出现原生预览（左上「保存/取消」、右下「编辑」铅笔）。
 2. 点击「编辑」左侧新增的**双箭头图标**（长截屏）。
 3. 预览界面退到后台，当前 App 自动向上滚动并逐屏截图；**此期间请不要触摸屏幕**。
-   **想提前结束就按音量键**——音量键由 system_server 里的 Hook 直接消费（音量不变、无面板），
-   已截取的部分会照常拼接展示。没有通知栏，也没有其它停止入口。
+   **想提前结束就按音量键**——音量键由 system_server 里的 Hook 直接消费（音量不变、无面板）。
 4. 结束后预览界面自动回到前台，并显示拼接好的长图：
    - 拖动上下手柄可裁剪；
    - 「保存」写入 `Pictures/Screenshots/Screenshot_<时间>_<应用名>.png`，相册立即可见；
@@ -112,7 +110,7 @@ bash tools/bootstrap.sh
 
 # 2. 构建 + 运行 JVM 单测 + 签名
 bash tools/build.sh
-# 产物：dist/LongScreenshot-SystemUI-1.0.8.apk
+# 产物：dist/LongScreenshot-SystemUI-1.0.14.apk
 ```
 
 构建链为 `aapt2 link → javac(Java 8) → d8(min-api 30) → zipalign → apksigner`，不需要 Gradle / Android Studio。
@@ -137,8 +135,9 @@ lsposed-module/
 │   ├── FrameStitcher / CompositeBuffer # 拼接与内存上限
 │   ├── NativePreview.java             # 原地复用预览 / 存相册兜底
 │   ├── MediaStoreSaver.java           # 降级直接存相册
-│   ├── CaptureNotifier.java           # 进度通知 + 音量键停止
-│   ├── StopChannel.java               # SystemUI ↔ system_server 接管窗口握手
+│   ├── CaptureControl.java            # 停止广播接收 + 采集窗口（无通知）
+│   ├── StopChannel.java               # 接管窗口握手 + system_server Hook 存活标记
+│   ├── GpuLimits.java                 # 探测 GL_MAX_TEXTURE_SIZE 决定导出高度上限
 │   ├── Tasks.java                     # 把预览任务拉回前台
 │   ├── SystemUiFacade.java            # Activity 字段/Insets/Intent 反射封装
 │   ├── Reflect.java / ModuleLog.java / Ui.java / CaptureConfig.java / Bitmaps.java / FrameReader.java

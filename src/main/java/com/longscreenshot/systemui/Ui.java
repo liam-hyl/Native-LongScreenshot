@@ -31,10 +31,6 @@ final class Ui {
         });
     }
 
-    static void post(Runnable runnable) {
-        MAIN.post(runnable);
-    }
-
     static void postDelayed(Runnable runnable, long delayMs) {
         MAIN.postDelayed(runnable, delayMs);
     }

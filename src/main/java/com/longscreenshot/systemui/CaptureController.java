@@ -23,14 +23,12 @@ import java.util.concurrent.atomic.AtomicBoolean;
  *       "no long screenshot available" path and any relaunch flicker);</li>
  *   <li>capture the current viewport (frame 0 — the very screenshot the user just took);</li>
  *   <li>inject swipe-up gestures, capture, detect the offset, append the new rows, repeat
- *       until the content stops moving, the user taps "停止" in the notification, or a safety
- *       limit is hit;</li>
+ *       until the content stops moving, the user presses a volume key, or a safety limit is
+ *       hit;</li>
  *   <li>bring the preview back and swap its image for the stitched long image.</li>
  * </ol>
  */
 final class CaptureController implements Runnable {
-
-    private static final String TAG = "LongSS";
 
     private final Context appContext;
     private final Object bitmapScreenshot;
@@ -90,6 +88,7 @@ final class CaptureController implements Runnable {
             if (bitmapScreenshot == null || holder == null) {
                 ModuleLog.e("cannot start: longScreenshot=" + bitmapScreenshot + ", holder=" + holder);
                 Ui.toast(activity, "长截屏：当前界面不支持（缺少预览数据）");
+                PreviewInjector.setButtonEnabled(activity, true);
                 return;
             }
             int[] insets = SystemUiFacade.systemBarInsets(activity);
@@ -121,6 +120,7 @@ final class CaptureController implements Runnable {
         } catch (Throwable throwable) {
             ModuleLog.e("start failed", throwable);
             Ui.toast(activity, "长截屏启动失败");
+            PreviewInjector.setButtonEnabled(activity, true);
         }
     }
 
@@ -136,7 +136,8 @@ final class CaptureController implements Runnable {
             ModuleLog.w("moveTaskToBack failed: " + throwable);
         }
         if (!backgrounded) {
-            // Cannot keep the preview around: fall back to the dismiss + relaunch flow.
+            // Cannot keep the preview around: dismiss it. The result is then saved straight to
+            // the gallery (there is no relaunch path any more).
             try {
                 activity.finishAndRemoveTask();
             } catch (Throwable throwable) {

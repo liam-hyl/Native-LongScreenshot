@@ -19,7 +19,6 @@ public final class RowMatcherTest {
         scrollDetectedExactly();
         scrollDetectedWithFlingVariance();
         fixedHeaderIsIgnored();
-        fixedBottomBarIsDetected();
         noiseIsTolerated();
         sameContentDetection();
         unrelatedFramesGiveNoMatch();
@@ -70,16 +69,6 @@ public final class RowMatcherTest {
         return pixels;
     }
 
-    /** Same as {@link #frame(int)} but the last {@code footerRows} band rows never move. */
-    private static int[] frameWithFixedFooter(int offset, int footerRows) {
-        int[] pixels = frame(offset);
-        int[] footer = frame(0);
-        int start = BAND_BOTTOM - footerRows;
-        for (int y = start; y < BAND_BOTTOM; y++) {
-            System.arraycopy(footer, y * WIDTH, pixels, y * WIDTH, WIDTH);
-        }
-        return pixels;
-    }
 
     private static int[] addNoise(int[] source, int amplitude) {
         int[] noisy = source.clone();
@@ -131,17 +120,6 @@ public final class RowMatcherTest {
         check("fixedHeaderIsIgnored", offset, 300);
     }
 
-    private static void fixedBottomBarIsDetected() {
-        // Content scrolls by 300 px, but the last 80 rows of the band are a static toolbar.
-        FrameSignature previous = signature(frameWithFixedFooter(0, 80));
-        FrameSignature current = signature(frameWithFixedFooter(300, 80));
-        int rows = RowMatcher.fixedSuffixRows(previous, current, 900 / 4);
-        if (rows != 80) {
-            fail("fixedBottomBarIsDetected", "expected 80 fixed rows but got " + rows);
-        } else {
-            System.out.println("ok   fixedBottomBarIsDetected -> 80");
-        }
-    }
 
     private static void noiseIsTolerated() {
         FrameSignature previous = signature(addNoise(frame(0), 3));
