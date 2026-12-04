@@ -30,7 +30,8 @@
 2. 打开 **LSPosed 管理器 → 模块 → 长截屏 (SystemUI)**，启用模块。
 3. 勾选作用域：模块已通过 `xposedscope` 声明**推荐作用域**，模块页会直接显示
    「系统界面 / System UI」（`com.android.systemui`）与「系统框架 / System Framework」（`android`），
-   **两个都是必需的**：「系统框架」里的 Hook 负责音量键停止，开机后模块会校验它是否加载。
+   **两个都是必需的**：「系统框架」里的 Hook 负责音量键停止，开机后模块会校验它是否加载
+   （没加载时点击长截屏会直接提示并中止，不会进入一个停不下来的截图）。
 4. 重启（或至少 `killall com.android.systemui` 让 SystemUI 重启，LSPosed 会重新注入）。
 
 ### 验证是否生效
@@ -54,7 +55,8 @@ I LongSS: long-screenshot button injected (parent=androidx.constraintlayout.widg
 1. 电源键 + 音量下键截图，出现原生预览（左上「保存/取消」、右下「编辑」铅笔）。
 2. 点击「编辑」左侧新增的**双箭头图标**（长截屏）。
 3. 预览界面退到后台，当前 App 自动向上滚动并逐屏截图；**此期间请不要触摸屏幕**。
-   **想提前结束就按音量键**——音量键由 system_server 里的 Hook 直接消费（音量不变、无面板）。
+   **想提前结束就按音量键**——音量键由 system_server 里的 Hook 直接消费（音量不变、无面板），
+   已截取的部分会照常拼接展示。没有通知栏，也没有其它停止入口。
 4. 结束后预览界面自动回到前台，并显示拼接好的长图：
    - 拖动上下手柄可裁剪；
    - 「保存」写入 `Pictures/Screenshots/Screenshot_<时间>_<应用名>.png`，相册立即可见；
