@@ -1,0 +1,181 @@
+# LongScreenshot for LineageOS SystemUI
+
+[![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
+
+**English** · [中文](README.zh-CN.md)
+
+An LSPosed module that adds a native-looking **"Long screenshot"** button next to the pencil
+("Edit") action of the LineageOS screenshot preview. Tap it and the module scrolls the page,
+captures every viewport, stitches them into one long image and hands it back to the very same
+native preview — crop, save, share and edit keep working, and the file lands in the system
+gallery.
+
+```
+Screenshot → native preview (save/cancel/share/edit) → "Long screenshot" → auto scroll + stitch
+           → native preview (long image) → saved to Pictures/Screenshots
+```
+
+The module is injected at runtime by LSPosed. It does **not** modify `SystemUI.apk`, and it needs
+**no root shell, no Shizuku, no accessibility service and no MediaProjection**: inside the SystemUI
+process the ROM's own `com.android.systemui` package already holds
+`android.permission.INJECT_EVENTS` and `READ_FRAME_BUFFER`.
+
+---
+
+## Requirements
+
+| Item | Requirement |
+|---|---|
+| Device | LineageOS 24.0 (Android 17). Other versions are untested — try at your own risk |
+| Framework | LSPosed (legacy Xposed API 82), with KernelSU or Magisk |
+
+## Installation
+
+1. Install `LongScreenshot-SystemUI-*.*.*.apk`.
+2. Open **LSPosed Manager → Modules → LongScreenshot (SystemUI)** and enable the module.
+3. Select its scopes. The module declares the recommended scopes through `xposedscope`, so the
+   module page offers them directly: **System UI** (`com.android.systemui`) **and**
+   **System Framework** (`android`). Enable both — without *System Framework* the volume key still
+   stops the capture, but the volume changes by one step and the volume panel pops up.
+4. Reboot (or at least restart SystemUI so LSPosed re-injects: `killall com.android.systemui`).
+
+### Verifying the injection
+
+```bash
+adb logcat -s LongSS
+```
+
+After pressing the screenshot key you should see something like:
+
+```
+I LongSS: load package=com.android.systemui process=com.android.systemui:screenshot sdk=37 ...
+I LongSS: hook installed: com.android.systemui.screenshot.scroll.LongScreenshotActivity#onCreate
+I LongSS: long-screenshot button injected (parent=androidx.constraintlayout.widget.ConstraintLayout, editId=...)
+```
+
+No `LongSS` line at all means: module disabled, scope not selected, or SystemUI was not restarted.
+
+## Usage
+
+1. Press Power + Volume Down. The native preview appears (save/cancel at the top left, the pencil
+   "Edit" action at the bottom right).
+2. Tap the new **double-chevron icon** to the left of "Edit".
+3. The preview goes to the background and the current app scrolls up screen by screen; **do not
+   touch the screen while this runs**. To stop early **press a volume key**: with the *System
+   Framework* scope the keys are consumed entirely (volume unchanged, no panel); without it the
+   volume steps once and is restored immediately. The "Stop" action of the "Long screenshot in
+   progress" notification works too.
+4. The preview comes back to the foreground with the stitched long image:
+   - drag the top/bottom handles to crop;
+   - "Save" writes `Pictures/Screenshots/Screenshot_<time>_<app>.png`, visible in the gallery
+     immediately;
+   - "Share / Edit / Cancel" behave exactly like the native ones.
+
+## How it works
+
+| Step | Implementation | Why |
+|---|---|---|
+| Injection point | Hook `com.android.systemui.screenshot.scroll.LongScreenshotActivity#onCreate` and add the button as a sibling of `R.id.edit` in the same `ConstraintLayout` | that activity is the only class inflating `res/layout/long_screenshot.xml` (a single reference to the layout id in the whole dex) |
+| Button style | Reuse `edit`'s `background` (`screenshot_edit_background`, 16dp radius), `imageTintList`, 16dp padding and 56dp size; icon from SystemUI's own `ic_screenshot_scroll` | verified pixel by pixel against a reference screenshot: 56dp FAB, 16dp bottom/end margins, 48dp pills with a 4dp background inset |
+| Screenshot | Reflect `IWindowManager.captureDisplay(displayId, ScreenCaptureInternal.CaptureArgs, listener)` | identical to SystemUI's own `ImageCaptureImpl.captureDisplay` |
+| Scrolling | Reflect `IInputManager.injectInputEvent(MotionEvent, 0)` with a complete DOWN → MOVE* → hold → UP gesture | SystemUI is already granted `android.permission.INJECT_EVENTS` (`granted=true`) |
+| Stitching | Row-signature matching of the overlap, append only newly revealed content, incremental RGB_565 composition, 8 JVM unit tests | `RowMatcher` / `FrameStitcher` / `CompositeBuffer` + `tests/RowMatcherTest.java` |
+| Safe band | New content is only appended from the **upper 55% of the usable height**; app bottom bars, tab bars and floating buttons stay below that line and can never be repeated in the long image. What remains below the line is taken once from the last frame | common practice for pure pixel stitching |
+| Result preview | Reuse the live `ScrollCaptureController$BitmapScreenshot` instance, replace its `mBitmap`/`mBitmapDrawable` and put it back into `LongScreenshotData`, or simply swap `mPreview`'s drawable in place | the class' fields are public, the dex declares no constructor, and SystemUI itself uses it to show single-page screenshots |
+| Saving | Native `ImageExporter` → MediaStore `Pictures/Screenshots`, file name includes the app name | `ImageExporter.SCREENSHOTS_PATH` |
+
+## Known limitations
+
+- **Captures downward from the current viewport.** It does not jump back to the top of the page
+  (that would risk triggering pull-to-refresh on pages already at the top). Scroll to the top
+  manually if you need the whole page.
+- One long image is capped at ~20,000 px (≈7 screens) because of the SystemUI heap limit; longer
+  pages are truncated and still exported normally.
+- Vertical scrolling only. Horizontal lists and `ViewPager`-style paging are not supported.
+- `FLAG_SECURE` screens (banking, password fields) capture as black; the module reports
+  "the frame is empty" and restores the original preview.
+- Continuous animation (video, GIF, scrolling tickers) can confuse the overlap matcher; static
+  pages work best.
+- Depends on SystemUI private class/field names. If a major ROM update renames them the module
+  **gives up instead of crashing** and says why in the log.
+
+## Troubleshooting
+
+| Symptom | Action |
+|---|---|
+| No "recommended scope" in the LSPosed module page | Make sure you installed 1.0.1+ (its manifest contains `xposedscope`); if your LSPosed build never shows recommended scopes, select "System UI / com.android.systemui" manually |
+| No long-screenshot button in the preview | Check `adb logcat -s LongSS`: no log at all → scope/restart problem; `edit button not found` → the ROM changed the layout, see `docs/ANALYSIS.md` |
+| Tap does nothing / no scrolling | The app may simply not scroll (you get a toast), or the screen is `FLAG_SECURE` |
+| "Long screenshot failed" after scrolling | Since 1.0.4 the preview is backgrounded, captured, and brought back with the image swapped in place; if the task cannot be restored the image is written straight to the gallery (the old relaunch path made the `:screenshot` process exit). Look for `task-front methods:`, `preview brought back in place` and `bestOffset/bestMismatch` in `adb logcat -s LongSS` |
+| Repeated or missing rows in the stitched image | The page contains dynamic content; increase `CaptureConfig.settleMs` or decrease `swipeDistance` and rebuild |
+| Saving fails | Check the `LongSS` log; the module falls back to writing to MediaStore directly and finally toasts a failure |
+| Want the full process | `adb logcat -s LongSS` logs every frame: `frame N offset=... appendedRows=...` |
+
+## Building
+
+```bash
+# 1. Prepare the toolchain (≈800 MB the first time; reused automatically afterwards)
+bash tools/bootstrap.sh
+#    or reuse a toolchain that already exists elsewhere:
+#    LONGS_SCREENSHOT_TOOLCHAIN=/path/to/other/.toolchain bash tools/bootstrap.sh
+
+# 2. Build + run the JVM unit tests + sign
+bash tools/build.sh
+# artefact: dist/LongScreenshot-SystemUI-1.0.8.apk
+```
+
+The chain is `aapt2 link → javac (Java 8) → d8 (min-api 30) → zipalign → apksigner`; no Gradle or
+Android Studio required. `tools/build.sh` first compiles and runs `tests/RowMatcherTest.java`
+(pure-JVM tests for the offset matcher) and aborts on failure.
+
+> Note: the platform `android.jar` used for compilation does not contain
+> `java.lang.invoke.LambdaMetafactory`, so the module sources use anonymous inner classes instead
+> of lambdas. Keep it that way when adding code.
+
+## Project layout
+
+```
+lsposed-module/
+├── AndroidManifest.xml                # xposedmodule metadata + assets/xposed_init
+├── assets/xposed_init                 # com.longscreenshot.systemui.ModuleEntry
+├── res/values/arrays.xml              # xposedscope: com.android.systemui + android
+├── src/main/java/com/longscreenshot/systemui/
+│   ├── ModuleEntry.java               # IXposedHookLoadPackage; hooks LongScreenshotActivity and system_server volume keys
+│   ├── PreviewInjector.java           # injects the "Long screenshot" button (same style, ConstraintLayout constraints)
+│   ├── CaptureController.java         # session: background preview → stable frame → swipe/capture/stitch → preview
+│   ├── ScreenCaptureApi.java          # reflective IWindowManager.captureDisplay
+│   ├── GestureInjector.java           # reflective IInputManager.injectInputEvent
+│   ├── FrameSignature / RowMatcher    # pure-Java row signatures and offset matching (unit tested)
+│   ├── FrameStitcher / CompositeBuffer # stitching and memory ceiling
+│   ├── NativePreview.java             # in-place preview reuse / gallery fallback
+│   ├── MediaStoreSaver.java           # direct gallery save (fallback)
+│   ├── CaptureNotifier.java           # progress notification + volume-key stop
+│   ├── StopChannel.java               # SystemUI ↔ system_server capture-window handshake
+│   ├── Tasks.java                     # brings the preview task back to the front
+│   ├── SystemUiFacade.java            # activity field / insets / intent reflection
+│   ├── Reflect.java / ModuleLog.java / Ui.java / CaptureConfig.java / Bitmaps.java / FrameReader.java
+├── tests/RowMatcherTest.java
+├── tools/bootstrap.sh
+├── tools/build.sh
+└── docs/ANALYSIS.md                   # decompilation evidence and hook rationale
+```
+
+## Uninstalling
+
+Disable the module in LSPosed Manager and reboot; the module does not touch any system file.
+
+## License
+
+This project — source code, build scripts, documentation and the APK — is released under the
+**GNU General Public License v3.0**:
+
+- full text in [`LICENSE`](LICENSE), copyright and distribution notice in [`NOTICE`](NOTICE);
+- every source file starts with `SPDX-License-Identifier: GPL-3.0-only`;
+- the build puts `LICENSE` and `NOTICE` into the APK under `assets/`.
+
+GPLv3 in short: if you distribute binaries you must also make the corresponding source available;
+modified versions must stay under GPLv3; no additional restrictions may be added.
+
+## Author
+
+[liam-hyl](https://github.com/liam-hyl)

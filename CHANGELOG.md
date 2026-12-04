@@ -1,0 +1,102 @@
+# Changelog
+
+All notable changes to **LongScreenshot for LineageOS SystemUI** are documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project
+adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [1.0.8] - 2026-12-04
+
+### Added
+- The recommended scope now declares **both** `com.android.systemui` and `android`, so LSPosed
+  offers the System Framework scope in one tap (required for the volume-key takeover).
+- Diagnostics for the volume-key handshake: `volume-key capture window published … (read back …)`
+  on the SystemUI side and `LongSS: volume key … consume=…` on the system_server side.
+
+### Changed
+- Maximum stitched height doubled: 10 000 px → **20 000 px** (≈7 screens).
+
+## [1.0.7] - 2026-12-04
+
+### Added
+- `toleratesDynamicContent` regression test (8 JVM tests in total).
+
+### Changed
+- Frame matching tolerates dynamic content (video/GIF, collapsing toolbars): mismatch ceiling
+  raised from 25 % to 45 %, plus a peak-margin check (the best offset must beat every far-away
+  candidate by at least 10 %), 64 sampled rows and lower-half sampling.
+- Settle delay 420 ms → 600 ms so toolbar collapse animations finish before a frame is captured.
+
+## [1.0.6] - 2026-12-04
+
+### Added
+- Volume-key takeover in system_server: `PhoneWindowManager#interceptKeyBeforeQueueing` consumes
+  volume keys while a capture runs (requires the **System Framework** scope), so the volume never
+  changes and no volume panel appears. A 120 s deadline in secure settings prevents the keys from
+  staying swallowed if the capture process dies.
+
+### Changed
+- Stitching now uses a middle **safe band** (upper 55 % of the usable height): app bottom bars,
+  tab bars and floating buttons stay below the line and can never be appended repeatedly. What is
+  left below the line is taken once from the last frame.
+
+## [1.0.5] - 2026-12-04
+
+### Added
+- Volume key stops the capture; without the System Framework scope the volume change is restored
+  immediately.
+
+### Fixed
+- Captures stopped after a single screen: `FrameStitcher.step()` bailed out once the pending first
+  frame had been recycled.
+
+## [1.0.4] - 2026-12-04
+
+### Changed
+- The preview activity is sent to the back for the capture and brought forward again
+  (`moveTaskToFront` / `moveRootTaskToFront` / `FLAG_ACTIVITY_REORDER_TO_FRONT`) with the image
+  swapped in place. If the task cannot be restored, the image is saved straight to the gallery
+  instead of relaunching the activity.
+
+### Fixed
+- The preview flashed and vanished: the relaunch path made `LongScreenshotActivity.onStart` finish
+  immediately and the `:screenshot` process died right after, losing the screenshot.
+
+## [1.0.3] - 2026-12-04
+
+### Added
+- In-place preview update, a "Stop" action on the progress notification, and an `onStart`
+  diagnostic probe.
+
+## [1.0.2] - 2026-12-04
+
+### Changed
+- Synthetic swipes hold still before `ACTION_UP` to kill fling momentum; smaller step, longer
+  gesture, lower-band scoring, overshoot detection with baseline reset and step shrinking.
+
+### Fixed
+- Capture aborted with "the page does not scroll" although it scrolled: the fling carried the page
+  past any overlap that could still be matched.
+
+## [1.0.1] - 2026-12-04
+
+### Added
+- `xposedscope` metadata so LSPosed shows the recommended scope; resources are compiled into the
+  APK instead of linking an empty resource table.
+
+## [1.0.0] - 2026-12-04
+
+### Added
+- Initial release: button injection next to the native "Edit" action, screen capture through
+  `IWindowManager.captureDisplay`, scroll injection through `IInputManager.injectInputEvent`,
+  row-signature stitching with a JVM unit test, native preview reuse and gallery save.
+
+[1.0.8]: https://github.com/liam-hyl/LongScreenshot-SystemUI/compare/v1.0.7...v1.0.8
+[1.0.7]: https://github.com/liam-hyl/LongScreenshot-SystemUI/compare/v1.0.6...v1.0.7
+[1.0.6]: https://github.com/liam-hyl/LongScreenshot-SystemUI/compare/v1.0.5...v1.0.6
+[1.0.5]: https://github.com/liam-hyl/LongScreenshot-SystemUI/compare/v1.0.4...v1.0.5
+[1.0.4]: https://github.com/liam-hyl/LongScreenshot-SystemUI/compare/v1.0.3...v1.0.4
+[1.0.3]: https://github.com/liam-hyl/LongScreenshot-SystemUI/compare/v1.0.2...v1.0.3
+[1.0.2]: https://github.com/liam-hyl/LongScreenshot-SystemUI/compare/v1.0.1...v1.0.2
+[1.0.1]: https://github.com/liam-hyl/LongScreenshot-SystemUI/compare/v1.0.0...v1.0.1
+[1.0.0]: https://github.com/liam-hyl/LongScreenshot-SystemUI/releases/tag/v1.0.0

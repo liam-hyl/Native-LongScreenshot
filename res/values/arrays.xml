@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!--
+  LSPosed reads the legacy "xposedscope" resource to show the recommended scope for a module.
+
+  - com.android.systemui : the actual module (button injection + capture in :screenshot)
+  - android              : system_server, used to swallow the volume keys during a capture so the
+                           volume panel never pops up while the page is being scrolled
+-->
+<resources>
+    <string-array name="xposedscope">
+        <item>com.android.systemui</item>
+        <item>android</item>
+    </string-array>
+</resources>
