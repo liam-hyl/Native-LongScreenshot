@@ -85,8 +85,19 @@ final class Tasks {
         return false;
     }
 
-    /** Builds (taskId, 0, null, ...) for the supported signatures. */
+    /** Builds the arguments for the supported signatures. */
     private static Object[] buildArgs(Class<?>[] types, int taskId) {
+        // Android 16/17 shape:
+        //   moveTaskToFront(IApplicationThread caller, String callingPackage,
+        //                   int taskId, int flags, Bundle options)
+        if (types.length == 5
+                && "android.app.IApplicationThread".equals(types[0].getName())
+                && types[1] == String.class
+                && types[2] == int.class
+                && types[3] == int.class) {
+            return new Object[]{null, StopChannel.SYSTEMUI_PACKAGE, taskId, 0, null};
+        }
+        // Older shapes: (int taskId, int flags[, Bundle options] [, ...]).
         if (types.length < 2 || types.length > 4 || types[0] != int.class) {
             return null;
         }

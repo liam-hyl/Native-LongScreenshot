@@ -5,6 +5,20 @@ All notable changes to **LongScreenshot for LineageOS SystemUI** are documented 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.13] - 2026-12-04
+
+### Fixed
+- A capture could stop by itself a few seconds after starting even when **no volume key was
+  pressed**: the module treated *any* `VOLUME_CHANGED_ACTION` broadcast (other apps or the system
+  changing stream volumes) as a stop request, and its own volume restore fed that loop. The
+  fallback listener is removed; volume-key stop is driven exclusively by the system_server hook.
+
+### Added
+- Support for the 5-argument
+  `IActivityTaskManager.moveTaskToFront(IApplicationThread, String, int, int, Bundle)` used on this
+  build (discovered from the runtime log), so the preview task is brought back through the real API
+  before falling back to `FLAG_ACTIVITY_REORDER_TO_FRONT`.
+
 ## [1.0.12] - 2026-12-04
 
 ### Changed
@@ -128,6 +142,7 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   `IWindowManager.captureDisplay`, scroll injection through `IInputManager.injectInputEvent`,
   row-signature stitching with a JVM unit test, native preview reuse and gallery save.
 
+[1.0.13]: https://github.com/liam-hyl/LongScreenshot-SystemUI/compare/v1.0.12...v1.0.13
 [1.0.12]: https://github.com/liam-hyl/LongScreenshot-SystemUI/compare/v1.0.11...v1.0.12
 [1.0.11]: https://github.com/liam-hyl/LongScreenshot-SystemUI/compare/v1.0.10...v1.0.11
 [1.0.10]: https://github.com/liam-hyl/LongScreenshot-SystemUI/compare/v1.0.9...v1.0.10

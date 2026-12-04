@@ -11,9 +11,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.graphics.drawable.Icon;
-import android.media.AudioManager;
 import android.os.Build;
-import android.os.SystemClock;
 import android.provider.Settings;
 
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -23,11 +21,11 @@ import java.util.concurrent.atomic.AtomicBoolean;
  *
  * <p>Two ways to end the capture early:</p>
  * <ul>
- *   <li><b>Volume key</b> (the convenient one): SystemUI holds {@code MODIFY_AUDIO_SETTINGS}, so
- *       we listen for {@code VOLUME_CHANGED_ACTION} and restore the previous volume right away.
- *       No shade pull needed — pulling the shade would cover the screen and corrupt the frames
- *       being captured.</li>
- *   <li>The "停止" action of the progress notification (fallback).</li>
+ *   <li><b>Volume key</b> — handled in system_server by the {@code PhoneWindowManager} hook
+ *       (System Framework scope): the key is swallowed there and a stop broadcast is sent to this
+ *       process. Do not infer a stop from {@code VOLUME_CHANGED_ACTION} here: other components
+ *       change stream volumes all the time and that used to abort healthy captures.</li>
+ *   <li>The "停止" action of the progress notification.</li>
  * </ul>
  *
  * <p>Either way only a flag is set; the capture thread checks it between frames and stitches
@@ -39,18 +37,9 @@ final class CaptureNotifier {
     private static final String ACTION_STOP = StopChannel.ACTION_STOP;
     private static final int NOTIFICATION_ID = 0x4C53;
 
-    private static final String ACTION_VOLUME_CHANGED = "android.media.VOLUME_CHANGED_ACTION";
-    private static final String EXTRA_VOLUME_STREAM_VALUE =
-            "android.media.EXTRA_VOLUME_STREAM_VALUE";
-    private static final String EXTRA_PREV_VOLUME_STREAM_VALUE =
-            "android.media.EXTRA_PREV_VOLUME_STREAM_VALUE";
-    private static final String EXTRA_VOLUME_STREAM_TYPE = "android.media.EXTRA_VOLUME_STREAM_TYPE";
-
     private final Context context;
     private final AtomicBoolean stopRequested = new AtomicBoolean(false);
     private BroadcastReceiver receiver;
-    private BroadcastReceiver volumeReceiver;
-    private long registeredAt;
     private boolean shown;
 
     CaptureNotifier(Context context) {
@@ -65,7 +54,6 @@ final class CaptureNotifier {
         try {
             if (!shown) {
                 registerReceiver();
-                registerVolumeReceiver();
                 createChannel();
                 publishCaptureWindow();
                 shown = true;
@@ -84,10 +72,6 @@ final class CaptureNotifier {
             if (receiver != null) {
                 context.unregisterReceiver(receiver);
                 receiver = null;
-            }
-            if (volumeReceiver != null) {
-                context.unregisterReceiver(volumeReceiver);
-                volumeReceiver = null;
             }
             clearCaptureWindow();
             NotificationManager manager = context.getSystemService(NotificationManager.class);
@@ -143,55 +127,6 @@ final class CaptureNotifier {
         }
     }
 
-    /**
-     * Volume key press = stop. The broadcast is sticky on many builds, so the first callback
-     * (delivered right at registration) is ignored; the volume itself is restored so pressing
-     * the key during a capture has no audible side effect.
-     */
-    private void registerVolumeReceiver() {
-        registeredAt = SystemClock.uptimeMillis();
-        volumeReceiver = new BroadcastReceiver() {
-            @Override
-            public void onReceive(Context context, Intent intent) {
-                if (SystemClock.uptimeMillis() - registeredAt < 500) {
-                    return; // sticky replay of the current volume at registration time
-                }
-                int previous = intent.getIntExtra(EXTRA_PREV_VOLUME_STREAM_VALUE, -1);
-                int current = intent.getIntExtra(EXTRA_VOLUME_STREAM_VALUE, -1);
-                int stream = intent.getIntExtra(EXTRA_VOLUME_STREAM_TYPE, -1);
-                if (current < 0 || current == previous) {
-                    return;
-                }
-                ModuleLog.i("stop requested by volume key (stream=" + stream
-                        + " " + previous + "->" + current + ")");
-                stopRequested.set(true);
-                restoreVolume(stream, previous);
-            }
-        };
-        IntentFilter filter = new IntentFilter(ACTION_VOLUME_CHANGED);
-        try {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                context.registerReceiver(volumeReceiver, filter, Context.RECEIVER_EXPORTED);
-            } else {
-                context.registerReceiver(volumeReceiver, filter);
-            }
-        } catch (Throwable throwable) {
-            ModuleLog.w("register volume receiver failed: " + throwable);
-            volumeReceiver = null;
-        }
-    }
-
-    private void restoreVolume(int stream, int previous) {
-        try {
-            AudioManager audioManager = context.getSystemService(AudioManager.class);
-            if (audioManager != null && stream >= 0 && previous >= 0) {
-                audioManager.setStreamVolume(stream, previous, 0);
-            }
-        } catch (Throwable throwable) {
-            ModuleLog.w("restore volume failed: " + throwable);
-        }
-    }
-
     private void createChannel() {
         NotificationManager manager = context.getSystemService(NotificationManager.class);
         if (manager == null) {
@@ -214,7 +149,7 @@ final class CaptureNotifier {
         return new Notification.Builder(context, CHANNEL_ID)
                 .setSmallIcon(android.R.drawable.ic_menu_camera)
                 .setContentTitle("长截屏进行中")
-                .setContentText("已截取 " + frames + " 屏；按音量键可提前结束")
+                .setContentText("已截取 " + frames + " 屏 · 点「停止」或按音量键结束")
                 .setOngoing(true)
                 .setOnlyAlertOnce(true)
                 .setShowWhen(false)

@@ -61,10 +61,10 @@ No `LongSS` line at all means: module disabled, scope not selected, or SystemUI 
    "Edit" action at the bottom right).
 2. Tap the new **double-chevron icon** to the left of "Edit".
 3. The preview goes to the background and the current app scrolls up screen by screen; **do not
-   touch the screen while this runs**. To stop early **press a volume key**: with the *System
-   Framework* scope the keys are consumed entirely (volume unchanged, no panel); without it the
-   volume steps once and is restored immediately. The "Stop" action of the "Long screenshot in
-   progress" notification works too.
+   touch the screen while this runs**. To stop early **press a volume key** — this is handled in
+   system_server by the module's hook and therefore **requires the System Framework scope**
+   (the key is consumed, the volume does not change and no panel appears). Without that scope use
+   the "Stop" action of the "Long screenshot in progress" notification instead.
 4. The preview comes back to the foreground with the stitched long image:
    - drag the top/bottom handles to crop;
    - "Save" writes `Pictures/Screenshots/Screenshot_<time>_<app>.png`, visible in the gallery
@@ -126,7 +126,7 @@ bash tools/bootstrap.sh
 
 # 2. Build + run the JVM unit tests + sign
 bash tools/build.sh
-# artefact: dist/LongScreenshot-SystemUI-1.0.12.apk
+# artefact: dist/LongScreenshot-SystemUI-1.0.13.apk
 ```
 
 The chain is `aapt2 link → javac (Java 8) → d8 (min-api 30) → zipalign → apksigner`; no Gradle or
