@@ -43,7 +43,7 @@ final class CaptureController implements Runnable {
     private final int bandTop;
     private final int bandBottom;
     private CaptureConfig config;
-    private final CaptureNotifier notifier;
+    private final CaptureControl control;
 
     private Activity activity;
     private int taskId = -1;
@@ -70,7 +70,7 @@ final class CaptureController implements Runnable {
         this.bandTop = bandTop;
         this.bandBottom = bandBottom;
         this.reader = new FrameReader(width, height, bandTop, bandBottom);
-        this.notifier = new CaptureNotifier(appContext);
+        this.control = new CaptureControl(appContext);
     }
 
     static void start(Activity activity) {
@@ -78,6 +78,13 @@ final class CaptureController implements Runnable {
             return;
         }
         try {
+            if (!StopChannel.isHookActive(activity.getApplicationContext())) {
+                ModuleLog.e("system_server hook is not active: enable the System Framework scope"
+                        + " (package android) and reboot");
+                Ui.toast(activity, "长截屏需要「系统框架」作用域：请在 LSPosed 中勾选「系统框架」并重启");
+                PreviewInjector.setButtonEnabled(activity, true);
+                return;
+            }
             Object bitmapScreenshot = SystemUiFacade.longScreenshot(activity);
             Object holder = SystemUiFacade.holder(activity);
             if (bitmapScreenshot == null || holder == null) {
@@ -170,6 +177,7 @@ final class CaptureController implements Runnable {
             ModuleLog.i("capture config: maxHeight=" + config.maxCompositeHeight
                     + " gpuMaxTexture=" + GpuLimits.maxTextureSize()
                     + " swipe=" + config.swipeDistance + " settle=" + config.settleMs);
+            control.start();
             if (config.scrollToTopFirst) {
                 scrollToTop(startedAt);
             }
@@ -186,7 +194,6 @@ final class CaptureController implements Runnable {
                 throw new IllegalStateException("画面为空（可能是安全界面）");
             }
             stitcher.start(first);
-            notifier.show(0);
 
             int frames = 0;
             int stableRounds = 0;
@@ -198,7 +205,7 @@ final class CaptureController implements Runnable {
             int minToY = (int) (height * 0.10f);
             while (frames < config.maxFrames
                     && SystemClock.uptimeMillis() - startedAt < config.sessionBudgetMs) {
-                if (notifier.isStopRequested()) {
+                if (control.isStopRequested()) {
                     ModuleLog.i("stopped by user after " + frames + " frame(s)");
                     break;
                 }
@@ -213,7 +220,7 @@ final class CaptureController implements Runnable {
                 }
                 GestureInjector.sleep(config.settleMs);
                 Bitmap next = captureSoftware();
-                if (notifier.isStopRequested()) {
+                if (control.isStopRequested()) {
                     if (next != null) {
                         next.recycle();
                     }
@@ -261,16 +268,17 @@ final class CaptureController implements Runnable {
                     overshootRounds = 0;
                 }
                 frames++;
-                notifier.show(frames);
             }
 
             if (!stitcher.started()) {
                 ModuleLog.e("no stitch: movedRowsTotal=" + observedMovedRows
                         + " frames=" + frames + " overshoot=" + overshootRounds
                         + " captureFailures=" + captureFailures);
-                throw new IllegalStateException(stitcher.everMoved()
-                        ? "滚动幅度过大，无法拼接（请重试）"
-                        : "当前页面不支持长截屏（无法滚动）");
+                throw new IllegalStateException(control.isStopRequested()
+                        ? "已停止（还没截到内容）"
+                        : (stitcher.everMoved()
+                                ? "滚动幅度过大，无法拼接（请重试）"
+                                : "当前页面不支持长截屏（无法滚动）"));
             }
             result = stitcher.finish();
             if (result == null) {
@@ -301,7 +309,7 @@ final class CaptureController implements Runnable {
                 });
             }
         } finally {
-            notifier.dismiss();
+            control.stop();
             if (!success && stitcher != null) {
                 stitcher.release();
             }

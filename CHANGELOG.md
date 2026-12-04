@@ -5,6 +5,19 @@ All notable changes to **LongScreenshot for LineageOS SystemUI** are documented 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.14] - 2026-12-04
+
+### Changed
+- **The System Framework scope (`android`) is now mandatory.** After boot the system_server hook
+  writes `longscreenshot_hook_at` from `PhoneWindowManager.systemReady()`; the module compares it
+  with the boot time and refuses to start a capture (with a toast) when the hook is missing, so
+  there can never be a capture that cannot be stopped.
+- **The progress notification is gone.** Volume key is the only way to stop early; nothing is
+  posted to the shade.
+
+### Removed
+- `CaptureNotifier` (notification, "Stop" action and the volume-changed fallback listener).
+
 ## [1.0.13] - 2026-12-04
 
 ### Fixed
@@ -142,6 +155,7 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   `IWindowManager.captureDisplay`, scroll injection through `IInputManager.injectInputEvent`,
   row-signature stitching with a JVM unit test, native preview reuse and gallery save.
 
+[1.0.14]: https://github.com/liam-hyl/LongScreenshot-SystemUI/compare/v1.0.13...v1.0.14
 [1.0.13]: https://github.com/liam-hyl/LongScreenshot-SystemUI/compare/v1.0.12...v1.0.13
 [1.0.12]: https://github.com/liam-hyl/LongScreenshot-SystemUI/compare/v1.0.11...v1.0.12
 [1.0.11]: https://github.com/liam-hyl/LongScreenshot-SystemUI/compare/v1.0.10...v1.0.11

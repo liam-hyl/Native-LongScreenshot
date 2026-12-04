@@ -30,7 +30,8 @@
 2. 打开 **LSPosed 管理器 → 模块 → 长截屏 (SystemUI)**，启用模块。
 3. 勾选作用域：模块已通过 `xposedscope` 声明**推荐作用域**，模块页会直接显示
    「系统界面 / System UI」（`com.android.systemui`）与「系统框架 / System Framework」（`android`），
-   **两个都勾选**。不勾选「系统框架」时音量键仍能停止，但音量会先变一格、面板会弹出。
+   **两个都是必需的**：「系统框架」里的 Hook 负责音量键停止，开机后模块会校验它是否加载
+   （没加载时点击长截屏会直接提示并中止，不会进入一个停不下来的截图）。
 4. 重启（或至少 `killall com.android.systemui` 让 SystemUI 重启，LSPosed 会重新注入）。
 
 ### 验证是否生效
@@ -54,8 +55,8 @@ I LongSS: long-screenshot button injected (parent=androidx.constraintlayout.widg
 1. 电源键 + 音量下键截图，出现原生预览（左上「保存/取消」、右下「编辑」铅笔）。
 2. 点击「编辑」左侧新增的**双箭头图标**（长截屏）。
 3. 预览界面退到后台，当前 App 自动向上滚动并逐屏截图；**此期间请不要触摸屏幕**。
-   **想提前结束就按音量键**——音量键由 system_server 里的 Hook 直接消费，因此**必须勾选「系统框架」作用域**
-   （音量不变、无面板）。没勾选时请用状态栏「长截屏进行中」通知里的「停止」。
+   **想提前结束就按音量键**——音量键由 system_server 里的 Hook 直接消费（音量不变、无面板），
+   已截取的部分会照常拼接展示。没有通知栏，也没有其它停止入口。
 4. 结束后预览界面自动回到前台，并显示拼接好的长图：
    - 拖动上下手柄可裁剪；
    - 「保存」写入 `Pictures/Screenshots/Screenshot_<时间>_<应用名>.png`，相册立即可见；
@@ -92,6 +93,7 @@ I LongSS: long-screenshot button injected (parent=androidx.constraintlayout.widg
 
 | 现象 | 处理 |
 |---|---|
+| 点击后提示需要「系统框架」作用域 | 在 LSPosed 勾选「系统框架」（`android`）并重启——system_server 的 Hook 只在开机注入。模块没检测到它时会拒绝开始，避免出现停不下来的截图 |
 | 模块页看不到「推荐作用域」 | 确认装的是 1.0.1+（manifest 内含 `xposedscope`）；部分 LSPosed 版本不显示推荐项时手动勾选「系统界面 / com.android.systemui」与「系统框架 / android」即可 |
 | 预览里没有长截屏按钮 | 检查 `adb logcat -s LongSS`：无日志 → 作用域/重启问题；有 `edit button not found` → ROM 改了布局，见 `docs/ANALYSIS.md` |
 | 点击后没有滚动 | App 可能本来就不可滚动（会提示）；或界面处于 `FLAG_SECURE` |

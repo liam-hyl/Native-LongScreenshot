@@ -35,8 +35,9 @@ process the ROM's own `com.android.systemui` package already holds
 2. Open **LSPosed Manager → Modules → LongScreenshot (SystemUI)** and enable the module.
 3. Select its scopes. The module declares the recommended scopes through `xposedscope`, so the
    module page offers them directly: **System UI** (`com.android.systemui`) **and**
-   **System Framework** (`android`). Enable both — without *System Framework* the volume key still
-   stops the capture, but the volume changes by one step and the volume panel pops up.
+   **System Framework** (`android`). **Both are required**: the System Framework hook implements
+   the volume-key stop, and after boot the module verifies that it is loaded (it refuses to start
+   with a toast when the hook is missing, instead of running a capture that cannot be stopped).
 4. Reboot (or at least restart SystemUI so LSPosed re-injects: `killall com.android.systemui`).
 
 ### Verifying the injection
@@ -61,10 +62,9 @@ No `LongSS` line at all means: module disabled, scope not selected, or SystemUI 
    "Edit" action at the bottom right).
 2. Tap the new **double-chevron icon** to the left of "Edit".
 3. The preview goes to the background and the current app scrolls up screen by screen; **do not
-   touch the screen while this runs**. To stop early **press a volume key** — this is handled in
-   system_server by the module's hook and therefore **requires the System Framework scope**
-   (the key is consumed, the volume does not change and no panel appears). Without that scope use
-   the "Stop" action of the "Long screenshot in progress" notification instead.
+   touch the screen while this runs**. To stop early **press a volume key**: the key is consumed
+   in system_server (no volume change, no panel) and the captured part is stitched and shown.
+   There is no notification and no other stop control.
 4. The preview comes back to the foreground with the stitched long image:
    - drag the top/bottom handles to crop;
    - "Save" writes `Pictures/Screenshots/Screenshot_<time>_<app>.png`, visible in the gallery
@@ -108,6 +108,7 @@ No `LongSS` line at all means: module disabled, scope not selected, or SystemUI 
 
 | Symptom | Action |
 |---|---|
+| Tapping the button says the System Framework scope is required | Enable **System Framework** (`android`) in LSPosed and reboot — the system_server hook is only injected at boot. The module refuses to start without it so a capture can never get stuck |
 | No "recommended scope" in the LSPosed module page | Make sure you installed 1.0.1+ (its manifest contains `xposedscope`); if your LSPosed build never shows recommended scopes, select "System UI / com.android.systemui" manually |
 | No long-screenshot button in the preview | Check `adb logcat -s LongSS`: no log at all → scope/restart problem; `edit button not found` → the ROM changed the layout, see `docs/ANALYSIS.md` |
 | Tap does nothing / no scrolling | The app may simply not scroll (you get a toast), or the screen is `FLAG_SECURE` |
@@ -126,7 +127,7 @@ bash tools/bootstrap.sh
 
 # 2. Build + run the JVM unit tests + sign
 bash tools/build.sh
-# artefact: dist/LongScreenshot-SystemUI-1.0.13.apk
+# artefact: dist/LongScreenshot-SystemUI-1.0.14.apk
 ```
 
 The chain is `aapt2 link → javac (Java 8) → d8 (min-api 30) → zipalign → apksigner`; no Gradle or

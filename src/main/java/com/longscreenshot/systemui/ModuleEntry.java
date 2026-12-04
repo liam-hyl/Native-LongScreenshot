@@ -6,6 +6,8 @@ import android.content.Context;
 import android.content.Intent;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.provider.Settings;
 import android.view.KeyEvent;
 
@@ -163,9 +165,66 @@ public final class ModuleEntry implements IXposedHookLoadPackage {
                             }
                         }
                     });
+            // Tell SystemUI that this hook is alive in the current boot. Writing from
+            // systemReady() is the reliable path (secure settings are ready by then).
+            XposedHelpers.findAndHookMethod(policy, "systemReady", new XC_MethodHook() {
+                @Override
+                protected void afterHookedMethod(MethodHookParam param) {
+                    try {
+                        Context context = (Context) XposedHelpers.getObjectField(
+                                param.thisObject, "mContext");
+                        StopChannel.markHookActive(context);
+                    } catch (Throwable throwable) {
+                        XposedBridge.log("LongSS: marking hook active failed: " + throwable);
+                    }
+                }
+            });
+            scheduleHookMarker();
             ModuleLog.i("hook installed: system_server volume keys");
         } catch (Throwable throwable) {
             ModuleLog.e("installVolumeKeyHook failed", throwable);
+        }
+    }
+
+    /**
+     * Fallback for the (unlikely) case where the module is injected after
+     * {@code PhoneWindowManager.systemReady()} already ran: retry writing the marker from the
+     * system context until secure settings are writable.
+     */
+    private void scheduleHookMarker() {
+        try {
+            final Handler handler = new Handler(Looper.getMainLooper());
+            final int[] attempts = {0};
+            Runnable task = new Runnable() {
+                @Override
+                public void run() {
+                    Context context = systemContext();
+                    if (context != null) {
+                        StopChannel.markHookActive(context);
+                        return;
+                    }
+                    if (++attempts[0] < 20) {
+                        handler.postDelayed(this, 15_000L);
+                    }
+                }
+            };
+            handler.postDelayed(task, 15_000L);
+        } catch (Throwable throwable) {
+            XposedBridge.log("LongSS: schedule hook marker failed: " + throwable);
+        }
+    }
+
+    private static Context systemContext() {
+        try {
+            Class<?> activityThread = Class.forName("android.app.ActivityThread");
+            Object thread = activityThread.getMethod("currentActivityThread").invoke(null);
+            if (thread == null) {
+                return null;
+            }
+            Object context = activityThread.getMethod("getSystemContext").invoke(thread);
+            return context instanceof Context ? (Context) context : null;
+        } catch (Throwable throwable) {
+            return null;
         }
     }
 }
