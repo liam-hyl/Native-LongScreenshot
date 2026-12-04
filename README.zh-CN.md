@@ -79,8 +79,9 @@ I LongSS: long-screenshot button injected (parent=androidx.constraintlayout.widg
 - **从当前视口向下截取**：不会自动回到页面顶部（避免在已到顶的页面上误触发下拉刷新）。需要整页时请先手动滚到顶部。
 - 单张长图的高度上限来自 **GPU 图层上限**而不是堆：SystemUI 导出时用
   `HardwareRenderer.createHardwareBitmap` 把预览渲染成位图，图层高度超过 GPU 最大纹理尺寸时会得到
-  **全黑**的 PNG。模块在会话开始时用一次性 EGL 上下文探测 `GL_MAX_TEXTURE_SIZE`
-  （日志 `GPU GL_MAX_TEXTURE_SIZE=… -> max stitched height=…`），保留 512 px 余量；探测失败则回退
+  **全黑**的 PNG。模块**每个 `:screenshot` 进程只探测一次** `GL_MAX_TEXTURE_SIZE`
+  （在采集线程上创建一次性 EGL 上下文，结果缓存在内存里；日志
+  `GPU GL_MAX_TEXTURE_SIZE=… -> max stitched height=…`），保留 512 px 余量；探测失败则回退
   16 000 px——16k 上限的 GPU 上实际约 15 900 px（≈6 屏）。超过上限的部分会被截断并正常出图。
 - 只处理纵向滚动页面；横向滚动、`ViewPager` 翻页类界面不支持。
 - `FLAG_SECURE` 界面（银行、密码框）截出来是黑屏，会提示「画面为空」并恢复原预览。

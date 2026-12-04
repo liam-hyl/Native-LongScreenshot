@@ -42,7 +42,7 @@ final class CaptureController implements Runnable {
     private final int height;
     private final int bandTop;
     private final int bandBottom;
-    private final CaptureConfig config;
+    private CaptureConfig config;
     private final CaptureNotifier notifier;
 
     private Activity activity;
@@ -57,8 +57,7 @@ final class CaptureController implements Runnable {
 
     private CaptureController(Context appContext, Activity activity, Object bitmapScreenshot,
                               Object holder, Object actionIntentCreator, UserHandle userHandle,
-                              int displayId, int width, int height, int bandTop, int bandBottom,
-                              CaptureConfig config) {
+                              int displayId, int width, int height, int bandTop, int bandBottom) {
         this.appContext = appContext;
         this.activity = activity;
         this.bitmapScreenshot = bitmapScreenshot;
@@ -70,7 +69,6 @@ final class CaptureController implements Runnable {
         this.height = height;
         this.bandTop = bandTop;
         this.bandBottom = bandBottom;
-        this.config = config;
         this.reader = new FrameReader(width, height, bandTop, bandBottom);
         this.notifier = new CaptureNotifier(appContext);
     }
@@ -101,8 +99,6 @@ final class CaptureController implements Runnable {
             // below this line and are therefore captured exactly once, at the very end.
             int safeBottom = CaptureConfig.safeBandBottom(bandTop, height);
             bandBottom = Math.min(bandBottom, safeBottom);
-            int gpuMaxLayer = GpuLimits.maxExportHeight();
-            CaptureConfig config = CaptureConfig.create(width, height, gpuMaxLayer);
             CaptureController controller = new CaptureController(
                     activity.getApplicationContext(),
                     activity,
@@ -111,7 +107,7 @@ final class CaptureController implements Runnable {
                     SystemUiFacade.actionIntentCreator(activity),
                     SystemUiFacade.userHandle(activity),
                     SystemUiFacade.displayId(activity),
-                    width, height, bandTop, bandBottom, config);
+                    width, height, bandTop, bandBottom);
             ModuleLog.i("session start: display=" + width + "x" + height
                     + " band=[" + bandTop + "," + bandBottom + ")");
             controller.begin(activity);
@@ -165,6 +161,10 @@ final class CaptureController implements Runnable {
             if (!gestures.init()) {
                 throw new IllegalStateException("手势注入不可用: " + gestures.failureReason());
             }
+            // Probe GL_MAX_TEXTURE_SIZE here, on the capture thread: creating an EGL context in
+            // the click handler would run on the UI thread. GpuLimits caches the result per
+            // process, so this normally happens once per :screenshot process lifetime.
+            config = CaptureConfig.create(width, height, GpuLimits.maxExportHeight());
             if (config.scrollToTopFirst) {
                 scrollToTop(startedAt);
             }
