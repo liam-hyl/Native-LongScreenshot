@@ -9,7 +9,7 @@ set -euo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(cd "$HERE/.." && pwd)"
-VERSION="1.0.14"
+VERSION="2.0.0"
 
 # shellcheck disable=SC1091
 . "$ROOT/.toolchain/env.sh"
@@ -90,7 +90,7 @@ if [ ! -f "$KEYSTORE" ]; then
     -storepass longscreenshot -keypass longscreenshot \
     -dname "CN=LongScreenshot, OU=Local, O=Local, L=Local, ST=Local, C=CN"
 fi
-OUT="$DIST/LongScreenshot-SystemUI-$VERSION.apk"
+OUT="$DIST/Native-LongScreenshot-$VERSION.apk"
 "$BUILD_TOOLS/apksigner" sign \
   --v1-signing-enabled true \
   --v2-signing-enabled true \

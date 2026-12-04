@@ -1,4 +1,4 @@
-# LongScreenshot for LineageOS SystemUI
+# Native-LongScreenshot
 
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
 
@@ -31,8 +31,8 @@ process the ROM's own `com.android.systemui` package already holds
 
 ## Installation
 
-1. Install `LongScreenshot-SystemUI-*.*.*.apk`.
-2. Open **LSPosed Manager → Modules → LongScreenshot (SystemUI)** and enable the module.
+1. Install `Native-LongScreenshot-*.*.*.apk`.
+2. Open **LSPosed Manager → Modules → Native LongScreenshot** and enable the module.
 3. Select its scopes. The module declares the recommended scopes through `xposedscope`, so the
    module page offers them directly: **System UI** (`com.android.systemui`) **and**
    **System Framework** (`android`). **Both are required**: the System Framework hook implements
@@ -127,7 +127,7 @@ bash tools/bootstrap.sh
 
 # 2. Build + run the JVM unit tests + sign
 bash tools/build.sh
-# artefact: dist/LongScreenshot-SystemUI-1.0.14.apk
+# artefact: dist/Native-LongScreenshot-2.0.0.apk
 ```
 
 The chain is `aapt2 link → javac (Java 8) → d8 (min-api 30) → zipalign → apksigner`; no Gradle or

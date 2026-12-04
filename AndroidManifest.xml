@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 <!--
-  LongScreenshot for LineageOS SystemUI.
+  Native-LongScreenshot for LineageOS SystemUI.
 
   Pure runtime injection into com.android.systemui (process :screenshot).
   SystemUI.apk is never modified, so the module survives OTA and keeps the
@@ -9,8 +9,8 @@
 -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.longscreenshot.systemui"
-    android:versionCode="15"
-    android:versionName="1.0.14">
+    android:versionCode="16"
+    android:versionName="2.0.0">
 
     <uses-sdk
         android:minSdkVersion="30"
@@ -19,7 +19,7 @@
     <application
         android:allowBackup="false"
         android:hasCode="true"
-        android:label="长截屏 (SystemUI)"
+        android:label="Native LongScreenshot"
         android:supportsRtl="true">
 
         <!-- LSPosed / legacy Xposed module metadata -->

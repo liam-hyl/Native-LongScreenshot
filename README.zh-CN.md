@@ -1,4 +1,4 @@
-# 长截屏（LineageOS SystemUI LSPosed 模块）
+# Native-LongScreenshot（LineageOS SystemUI 长截屏模块）
 
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
 
@@ -26,8 +26,8 @@
 
 ## 安装
 
-1. 安装 `LongScreenshot-SystemUI-*.*.*.apk`。
-2. 打开 **LSPosed 管理器 → 模块 → 长截屏 (SystemUI)**，启用模块。
+1. 安装 `Native-LongScreenshot-*.*.*.apk`。
+2. 打开 **LSPosed 管理器 → 模块 → Native LongScreenshot**，启用模块。
 3. 勾选作用域：模块已通过 `xposedscope` 声明**推荐作用域**，模块页会直接显示
    「系统界面 / System UI」（`com.android.systemui`）与「系统框架 / System Framework」（`android`），
    **两个都是必需的**：「系统框架」里的 Hook 负责音量键停止，开机后模块会校验它是否加载
@@ -112,7 +112,7 @@ bash tools/bootstrap.sh
 
 # 2. 构建 + 运行 JVM 单测 + 签名
 bash tools/build.sh
-# 产物：dist/LongScreenshot-SystemUI-1.0.14.apk
+# 产物：dist/Native-LongScreenshot-2.0.0.apk
 ```
 
 构建链为 `aapt2 link → javac(Java 8) → d8(min-api 30) → zipalign → apksigner`，不需要 Gradle / Android Studio。
