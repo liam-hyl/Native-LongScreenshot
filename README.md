@@ -126,7 +126,7 @@ bash tools/bootstrap.sh
 
 # 2. Build + run the JVM unit tests + sign
 bash tools/build.sh
-# artefact: dist/LongScreenshot-SystemUI-1.0.11.apk
+# artefact: dist/LongScreenshot-SystemUI-1.0.12.apk
 ```
 
 The chain is `aapt2 link → javac (Java 8) → d8 (min-api 30) → zipalign → apksigner`; no Gradle or

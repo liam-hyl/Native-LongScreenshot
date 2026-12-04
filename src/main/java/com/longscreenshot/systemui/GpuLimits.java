@@ -52,12 +52,14 @@ final class GpuLimits {
             }
             int probed = probe();
             if (probed <= 0) {
-                ModuleLog.w("EGL probe failed, assuming GL_MAX_TEXTURE_SIZE=" + FALLBACK_MAX_TEXTURE);
+                ModuleLog.w("GPU probe failed (reason above), falling back to GL_MAX_TEXTURE_SIZE="
+                        + FALLBACK_MAX_TEXTURE);
                 probed = FALLBACK_MAX_TEXTURE;
+            } else {
+                ModuleLog.i("GPU probe ok: GL_MAX_TEXTURE_SIZE=" + probed
+                        + " -> max stitched height=" + (probed - MARGIN));
             }
             cachedTextureSize = probed;
-            ModuleLog.i("GPU GL_MAX_TEXTURE_SIZE=" + probed
-                    + " -> max stitched height=" + (probed - MARGIN));
             return probed;
         }
     }

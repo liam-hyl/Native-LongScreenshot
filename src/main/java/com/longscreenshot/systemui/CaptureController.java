@@ -165,6 +165,11 @@ final class CaptureController implements Runnable {
             // the click handler would run on the UI thread. GpuLimits caches the result per
             // process, so this normally happens once per :screenshot process lifetime.
             config = CaptureConfig.create(width, height, GpuLimits.maxExportHeight());
+            // Printed on every session so the effective limit can always be verified, even when
+            // the one-time probe log scrolled away long ago.
+            ModuleLog.i("capture config: maxHeight=" + config.maxCompositeHeight
+                    + " gpuMaxTexture=" + GpuLimits.maxTextureSize()
+                    + " swipe=" + config.swipeDistance + " settle=" + config.settleMs);
             if (config.scrollToTopFirst) {
                 scrollToTop(startedAt);
             }
