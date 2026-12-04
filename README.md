@@ -89,10 +89,13 @@ No `LongSS` line at all means: module disabled, scope not selected, or SystemUI 
 - **Captures downward from the current viewport.** It does not jump back to the top of the page
   (that would risk triggering pull-to-refresh on pages already at the top). Scroll to the top
   manually if you need the whole page.
-- One long image is capped at ~16 000 px (≈6 screens). The limit is not the heap but the GPU:
-  SystemUI exports the preview through `HardwareRenderer.createHardwareBitmap`, and a layer taller
-  than the GPU maximum texture size (16384 on this device) renders as a **black** PNG. Longer
-  pages are truncated and still exported normally.
+- One long image is capped by the **GPU layer limit**, not by the heap: SystemUI exports the
+  preview through `HardwareRenderer.createHardwareBitmap`, and a layer taller than the GPU maximum
+  texture size renders as a **black** PNG. The module probes `GL_MAX_TEXTURE_SIZE` with a
+  throw-away EGL context at session start (logged as
+  `GPU GL_MAX_TEXTURE_SIZE=… -> max stitched height=…`), keeps 512 px of margin and falls back to
+  16 000 px if probing fails — on a 16k-limit GPU that is ≈15 900 px (≈6 screens). Longer pages
+  are truncated and still exported normally.
 - Vertical scrolling only. Horizontal lists and `ViewPager`-style paging are not supported.
 - `FLAG_SECURE` screens (banking, password fields) capture as black; the module reports
   "the frame is empty" and restores the original preview.
@@ -123,7 +126,7 @@ bash tools/bootstrap.sh
 
 # 2. Build + run the JVM unit tests + sign
 bash tools/build.sh
-# artefact: dist/LongScreenshot-SystemUI-1.0.9.apk
+# artefact: dist/LongScreenshot-SystemUI-1.0.10.apk
 ```
 
 The chain is `aapt2 link → javac (Java 8) → d8 (min-api 30) → zipalign → apksigner`; no Gradle or

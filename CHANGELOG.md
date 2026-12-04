@@ -5,6 +5,14 @@ All notable changes to **LongScreenshot for LineageOS SystemUI** are documented 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.10] - 2026-12-04
+
+### Changed
+- The stitched-height limit is no longer a hard-coded 16 000 px. `GpuLimits` probes
+  `GL_MAX_TEXTURE_SIZE` with a throw-away EGL pbuffer context at the start of a session and keeps
+  512 px of margin (the value is logged as `GPU GL_MAX_TEXTURE_SIZE=… -> max stitched height=…`);
+  the memory budget still applies on top. Probing failure falls back to 16 000 px.
+
 ## [1.0.9] - 2026-12-04
 
 ### Fixed
@@ -104,6 +112,7 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   `IWindowManager.captureDisplay`, scroll injection through `IInputManager.injectInputEvent`,
   row-signature stitching with a JVM unit test, native preview reuse and gallery save.
 
+[1.0.10]: https://github.com/liam-hyl/LongScreenshot-SystemUI/compare/v1.0.9...v1.0.10
 [1.0.9]: https://github.com/liam-hyl/LongScreenshot-SystemUI/compare/v1.0.8...v1.0.9
 [1.0.8]: https://github.com/liam-hyl/LongScreenshot-SystemUI/compare/v1.0.7...v1.0.8
 [1.0.7]: https://github.com/liam-hyl/LongScreenshot-SystemUI/compare/v1.0.6...v1.0.7

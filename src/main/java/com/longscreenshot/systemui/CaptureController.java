@@ -101,7 +101,8 @@ final class CaptureController implements Runnable {
             // below this line and are therefore captured exactly once, at the very end.
             int safeBottom = CaptureConfig.safeBandBottom(bandTop, height);
             bandBottom = Math.min(bandBottom, safeBottom);
-            CaptureConfig config = CaptureConfig.create(width, height);
+            int gpuMaxLayer = GpuLimits.maxExportHeight();
+            CaptureConfig config = CaptureConfig.create(width, height, gpuMaxLayer);
             CaptureController controller = new CaptureController(
                     activity.getApplicationContext(),
                     activity,
