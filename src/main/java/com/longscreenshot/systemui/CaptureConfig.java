@@ -48,13 +48,18 @@ final class CaptureConfig {
 
     static CaptureConfig create(int screenWidth, int screenHeight) {
         int swipe = Math.max(240, (int) (screenHeight * 0.34f));
-        // RGB_565 rows cost screenWidth * 2 bytes. The composite buffer is ~48 MiB at 20000
-        // rows on this 1220 px wide display (RGB_565), and the final crop temporarily doubles
-        // that, so a very long capture needs ~110 MiB of heap; the system allows SystemUI up to
-        // a 512 MiB heap (256 MiB growth limit) and the session aborts gracefully on OOM.
-        int budgetBytes = 48 * 1024 * 1024;
+        // The stitched image must stay below the GPU's maximum layer/texture size, because
+        // SystemUI exports the preview through HardwareRenderer.createHardwareBitmap(renderNode,
+        // w, h): above that size the hardware bitmap cannot be created and the saved PNG comes
+        // out completely black (the preview itself still scales fine, which makes the bug look
+        // like a save-only problem). Adreno 7xx (this device) reports 16384, so keep a margin.
+        int gpuMaxLayer = 16000;
+        // RGB_565 rows cost screenWidth * 2 bytes: ~39 MiB at 16000 rows on a 1220 px wide
+        // display; the final crop temporarily doubles that, which is still fine for SystemUI's
+        // heap and the session aborts gracefully on OOM.
+        int budgetBytes = 40 * 1024 * 1024;
         int byMemory = budgetBytes / Math.max(1, screenWidth * 2);
-        int maxComposite = Math.max(6000, Math.min(20000, byMemory));
+        int maxComposite = Math.max(6000, Math.min(gpuMaxLayer, byMemory));
         return new CaptureConfig(
                 swipe,
                 320,

@@ -9,7 +9,7 @@ set -euo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(cd "$HERE/.." && pwd)"
-VERSION="1.0.8"
+VERSION="1.0.9"
 
 # shellcheck disable=SC1091
 . "$ROOT/.toolchain/env.sh"

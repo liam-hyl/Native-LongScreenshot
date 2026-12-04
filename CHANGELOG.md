@@ -5,6 +5,19 @@ All notable changes to **LongScreenshot for LineageOS SystemUI** are documented 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.9] - 2026-12-04
+
+### Fixed
+- Saved long screenshots could be **completely black** even though the preview showed the image.
+  The limit is the GPU, not the heap: SystemUI exports the preview through
+  `HardwareRenderer.createHardwareBitmap`, and a layer taller than the GPU maximum texture size
+  (16384 on this device) cannot be created, so the PNG came out black while the preview — which is
+  only scaled on screen — looked fine.
+
+### Changed
+- Maximum stitched height 20 000 → **16 000 px**, safely below the GPU layer limit, with the
+  reason documented in `CaptureConfig`.
+
 ## [1.0.8] - 2026-12-04
 
 ### Added
@@ -91,6 +104,7 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   `IWindowManager.captureDisplay`, scroll injection through `IInputManager.injectInputEvent`,
   row-signature stitching with a JVM unit test, native preview reuse and gallery save.
 
+[1.0.9]: https://github.com/liam-hyl/LongScreenshot-SystemUI/compare/v1.0.8...v1.0.9
 [1.0.8]: https://github.com/liam-hyl/LongScreenshot-SystemUI/compare/v1.0.7...v1.0.8
 [1.0.7]: https://github.com/liam-hyl/LongScreenshot-SystemUI/compare/v1.0.6...v1.0.7
 [1.0.6]: https://github.com/liam-hyl/LongScreenshot-SystemUI/compare/v1.0.5...v1.0.6
