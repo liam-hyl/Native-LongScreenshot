@@ -24,6 +24,8 @@ screenshot step.
 | 22.x – 23.x | 15 – 16 | Experimental, same preview flow, capture fallback added |
 | 21.x and older | ≤ 14 | Not supported (different screenshot flow) |
 
+LineageOS-based ROMs (crDroid and other forks) are **unverified** — they usually inherit the same
+screenshot code, but please test them yourself and check the log before relying on the module.
 Non-LineageOS ROMs are not supported; the module fails safe (no injection, no crash).
 
 ## Install

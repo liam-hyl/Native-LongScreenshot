@@ -33,7 +33,8 @@
 | **24.x** | 17 | **已验证**（POCO F6 / peridot，KernelSU + LSPosed） |
 | 22.x – 23.x | 15 – 16 | 实验性：预览流程相同（`screenshot.scroll.*`），截图接口走 `android.window.ScreenCapture` 回退，尚未真机验证 |
 | 21.x 及更早 | ≤ 14 | 不支持：截图流程不同（悬浮 chip，而非全屏预览 Activity） |
-| 非 LineageOS ROM | — | 不支持；模块会安全失败（不注入、不崩溃、不影响原生截图） |
+| 基于 LineageOS 的 ROM（crDroid 及其它衍生版） | — | **未验证，请自行测试**：多数会继承同样的截图代码，但不做任何保证；请先看日志、确认按钮正常后再依赖它 |
+| 非 LineageOS 的 ROM（AOSP/Pixel、MIUI、OneUI、ColorOS…） | — | 不支持（截图实现不同）；模块会安全失败（不注入、不崩溃、不影响原生截图） |
 
 模块与 CPU 架构无关（纯 dex）。前提是目标 SystemUI 具备 `INJECT_EVENTS`、`READ_FRAME_BUFFER`、
 `WRITE_SECURE_SETTINGS` 权限（AOSP 系 SystemUI 默认都有）。

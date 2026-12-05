@@ -38,7 +38,8 @@ The module targets the LineageOS screenshot implementation, not a specific Andro
 | **24.x** | 17 | **Verified** (POCO F6 / peridot, KernelSU + LSPosed) |
 | 22.x – 23.x | 15 – 16 | Experimental: same preview flow (`screenshot.scroll.*`); the capture API is bound through the `android.window.ScreenCapture` fallback and has not been tested on hardware |
 | 21.x and older | ≤ 14 | Not supported: the screenshot flow differs (floating chip instead of the full preview activity) |
-| Non-LineageOS ROMs | — | Not supported; the module fails safe (no injection, no crash, native screenshot untouched) |
+| LineageOS-based ROMs (crDroid, other forks) | — | **Untested — please test it yourself.** They usually inherit the same screenshot code, but nothing is guaranteed; check the log and the button before relying on it |
+| Non-LineageOS ROMs (AOSP/Pixel, MIUI, OneUI, ColorOS, …) | — | Not supported (a different screenshot implementation); the module fails safe (no injection, no crash, native screenshot untouched) |
 
 The module is architecture independent (pure dex). It needs a SystemUI that holds
 `INJECT_EVENTS`, `READ_FRAME_BUFFER` and `WRITE_SECURE_SETTINGS` (all AOSP-derived SystemUI builds do).
