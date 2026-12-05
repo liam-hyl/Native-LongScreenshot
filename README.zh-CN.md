@@ -7,7 +7,9 @@
 在 LineageOS 的**原生截图预览界面**里，「编辑」按钮左侧注入一个同风格的
 「长截屏」按钮。点击后自动滚动、连续截图、拼接，完成后回到**同一个原生预览界面**展示长图，可以继续
 **裁剪 / 保存 / 分享 / 编辑**；保存相册。
-## 需要在设置-系统-按键 里打开**点击进行局部截图**。
+
+> **前置条件**：在「设置 → 系统 → 按键」中开启**点击进行局部截图**。
+> 不开启时截图会直接走自动保存流程，不会进入本模块 Hook 的全屏预览，因此看不到长截屏按钮。
 
 ```
 截图 → 原生预览（保存/取消/分享/编辑） → 「长截屏」 → 自动滚动拼接 → 原生预览（长图） → 保存到 Pictures/Screenshots
@@ -111,7 +113,7 @@ I LongSS: long-screenshot button injected (parent=androidx.constraintlayout.widg
 |---|---|
 | 点击后提示需要「系统框架」作用域 | 在 LSPosed 勾选「系统框架」（`android`）并重启——system_server 的 Hook 只在开机注入。模块没检测到它时会拒绝开始，避免出现停不下来的截图 |
 | 模块页看不到「推荐作用域」 | 确认装的是 1.0.1+（manifest 内含 `xposedscope`）；部分 LSPosed 版本不显示推荐项时手动勾选「系统界面 / com.android.systemui」与「系统框架 / android」即可 |
-| 预览里没有长截屏按钮 | 检查 `adb logcat -s LongSS`：无日志 → 作用域/重启问题；有 `edit button not found` → ROM 改了布局，见 `docs/ANALYSIS.md` |
+| 预览里没有长截屏按钮 | 先确认已开启「设置 → 系统 → 按键 → **点击进行局部截图**」，且截图确实进入了全屏预览。再检查 `adb logcat -s LongSS`：无日志 → 作用域/重启问题；有 `edit button not found` → ROM 改了布局，见 `docs/ANALYSIS.md` |
 | 点击后没有滚动 | App 可能本来就不可滚动（会提示）；或界面处于 `FLAG_SECURE` |
 | 滚动后提示「长截屏失败」 | 1.0.4 起改为「预览退后台 → 截图 → 任务拉回前台原地替换图片」；若拉不回来则**直接存相册**（不再重新拉起 Activity，该路径会让 `:screenshot` 进程退出，表现为闪一下且无图）。排查看 `adb logcat -s LongSS` 的 `task-front methods:`、`preview brought back in place`、`bestOffset/bestMismatch` |
 | 拼接出现重复/缺行 | 页面含动态内容；把 `CaptureConfig.settleMs` 调大、`swipeDistance` 调小后重新构建 |

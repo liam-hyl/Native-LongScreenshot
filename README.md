@@ -9,7 +9,10 @@ An LSPosed module that adds a native-looking **"Long screenshot"** button next t
 captures every viewport, stitches them into one long image and hands it back to the very same
 native preview — crop, save, share and edit keep working, and the file lands in the system
 gallery.
-## You need to enable **Click to partial screenshot** in Settings → System → Buttons.
+
+> **Prerequisite:** enable **Click to partial screenshot** in Settings → System → Buttons.
+> Without it a screenshot goes straight to the auto-save flow instead of the full preview this
+> module hooks, so no long-screenshot button will appear.
 
 ```
 Screenshot → native preview (save/cancel/share/edit) → "Long screenshot" → auto scroll + stitch
@@ -126,7 +129,7 @@ No `LongSS` line at all means: module disabled, scope not selected, or SystemUI 
 |---|---|
 | Tapping the button says the System Framework scope is required | Enable **System Framework** (`android`) in LSPosed and reboot — the system_server hook is only injected at boot. The module refuses to start without it so a capture can never get stuck |
 | No "recommended scope" in the LSPosed module page | Make sure you installed 1.0.1+ (its manifest contains `xposedscope`); if your LSPosed build never shows recommended scopes, select "System UI / com.android.systemui" manually |
-| No long-screenshot button in the preview | Check `adb logcat -s LongSS`: no log at all → scope/restart problem; `edit button not found` → the ROM changed the layout, see `docs/ANALYSIS.md` |
+| No long-screenshot button in the preview | First make sure **Click to partial screenshot** is enabled (Settings → System → Buttons) and that screenshots really open the full preview. Then check `adb logcat -s LongSS`: no log at all → scope/restart problem; `edit button not found` → the ROM changed the layout, see `docs/ANALYSIS.md` |
 | Tap does nothing / no scrolling | The app may simply not scroll (you get a toast), or the screen is `FLAG_SECURE` |
 | "Long screenshot failed" after scrolling | Since 1.0.4 the preview is backgrounded, captured, and brought back with the image swapped in place; if the task cannot be restored the image is written straight to the gallery (the old relaunch path made the `:screenshot` process exit). Look for `task-front methods:`, `preview brought back in place` and `bestOffset/bestMismatch` in `adb logcat -s LongSS` |
 | Repeated or missing rows in the stitched image | The page contains dynamic content; increase `CaptureConfig.settleMs` or decrease `swipeDistance` and rebuild |
