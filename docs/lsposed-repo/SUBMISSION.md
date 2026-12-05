@@ -29,7 +29,7 @@
 4. Fill the bot-created repository:
    - Description: `Native LongScreenshot`
    - `SUMMARY`  ← copy from `docs/lsposed-repo/SUMMARY`
-   - `README.md` ← copy from `docs/lsposed-repo/README.md`
+   - `README.md` / `README.zh-CN.md` / `LICENSE` / `NOTICE` ← copy verbatim from the repository root
    - do **not** push source code there
    - create a release with the APK: title `3.0.0`, tag `18-3.0.0`, body = changelog,
      asset = `Native-LongScreenshot-3.0.0.apk`, homepage = the source repository
