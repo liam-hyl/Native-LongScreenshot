@@ -51,6 +51,9 @@ The module is architecture independent (pure dex). It needs a SystemUI that hold
 ## Installation
 
 1. Install `Native-LongScreenshot-*.*.*.apk`.
+   **Upgrading from 2.x:** the application id changed to `win.liamhui.longscreenshot`, so uninstall
+   the old APK first — LSPosed will list the new module separately and its scopes must be selected
+   again.
 2. Open **LSPosed Manager → Modules → Native LongScreenshot** and enable the module.
 3. Select its scopes. The module declares the recommended scopes through `xposedscope`, so the
    module page offers them directly: **System UI** (`com.android.systemui`) **and**
@@ -146,7 +149,7 @@ bash tools/bootstrap.sh
 
 # 2. Build + run the JVM unit tests + sign
 bash tools/build.sh
-# artefact: dist/Native-LongScreenshot-2.1.0.apk
+# artefact: dist/Native-LongScreenshot-3.0.0.apk
 ```
 
 The chain is `aapt2 link → javac (Java 8) → d8 (min-api 30) → zipalign → apksigner`; no Gradle or
@@ -162,9 +165,9 @@ Android Studio required. `tools/build.sh` first compiles and runs `tests/RowMatc
 ```
 lsposed-module/
 ├── AndroidManifest.xml                # xposedmodule metadata + assets/xposed_init
-├── assets/xposed_init                 # com.longscreenshot.systemui.ModuleEntry
+├── assets/xposed_init                 # win.liamhui.longscreenshot.ModuleEntry
 ├── res/values/arrays.xml              # xposedscope: com.android.systemui + android
-├── src/main/java/com/longscreenshot/systemui/
+├── src/main/java/win/liamhui/longscreenshot/
 │   ├── ModuleEntry.java               # IXposedHookLoadPackage; hooks LongScreenshotActivity and system_server volume keys
 │   ├── PreviewInjector.java           # injects the "Long screenshot" button (same style, ConstraintLayout constraints)
 │   ├── CaptureController.java         # session: background preview → stable frame → swipe/capture/stitch → preview

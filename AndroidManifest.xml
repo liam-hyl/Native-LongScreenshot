@@ -8,9 +8,9 @@
   native screenshot flow untouched.
 -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="com.longscreenshot.systemui"
-    android:versionCode="17"
-    android:versionName="2.1.0">
+    package="win.liamhui.longscreenshot"
+    android:versionCode="18"
+    android:versionName="3.0.0">
 
     <uses-sdk
         android:minSdkVersion="30"
@@ -28,7 +28,7 @@
             android:value="true" />
         <meta-data
             android:name="xposeddescription"
-            android:value="在 LineageOS 原生截图预览中注入「长截屏」按钮：自动滚动、连续截图、拼接，完成后回到原生预览并可保存到系统相册。" />
+            android:value="在LineageOS原生截图预览界面注入「长截屏」按钮。需要在「设置 → 系统 → 按键」中开启点击进行局部截图" />
         <meta-data
             android:name="xposedminversion"
             android:value="82" />

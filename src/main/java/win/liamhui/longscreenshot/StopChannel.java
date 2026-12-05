@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
-package com.longscreenshot.systemui;
+package win.liamhui.longscreenshot;
 
 import android.content.Context;
 import android.os.SystemClock;
@@ -23,7 +23,7 @@ import android.provider.Settings;
 final class StopChannel {
 
     static final String SYSTEMUI_PACKAGE = "com.android.systemui";
-    static final String ACTION_STOP = "com.longscreenshot.systemui.action.STOP_CAPTURE";
+    static final String ACTION_STOP = "win.liamhui.longscreenshot.action.STOP_CAPTURE";
     static final String KEY_UNTIL = "longscreenshot_capture_until";
     static final String KEY_HOOK_AT = "longscreenshot_hook_at";
     /** Max time the volume keys may be swallowed (safety net). */

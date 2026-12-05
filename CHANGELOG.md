@@ -5,6 +5,17 @@ All notable changes to **Native-LongScreenshot for LineageOS SystemUI** are docu
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.0.0] - 2026-12-05
+
+### Changed
+- **Application id changed** from `com.longscreenshot.systemui` to `win.liamhui.longscreenshot`
+  (domain-verified namespace for the Xposed Modules Repository listing). This is a different app:
+  uninstall 2.x first, install 3.0.0, re-enable the module in LSPosed, select both scopes and
+  reboot.
+- Xposed entry point moved to `win.liamhui.longscreenshot.ModuleEntry`; the `LongSS` log tag and
+  the secure-settings keys (`longscreenshot_capture_until`, `longscreenshot_hook_at`) are
+  unchanged, so nothing else needs reconfiguring.
+
 ## [2.1.0] - 2026-12-05
 
 ### Added
@@ -180,6 +191,7 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   `IWindowManager.captureDisplay`, scroll injection through `IInputManager.injectInputEvent`,
   row-signature stitching with a JVM unit test, native preview reuse and gallery save.
 
+[3.0.0]: https://github.com/liam-hyl/Native-LongScreenshot/compare/v2.1.0...v3.0.0
 [2.1.0]: https://github.com/liam-hyl/Native-LongScreenshot/compare/v2.0.0...v2.1.0
 [2.0.0]: https://github.com/liam-hyl/Native-LongScreenshot/compare/v1.0.14...v2.0.0
 [1.0.14]: https://github.com/liam-hyl/Native-LongScreenshot/compare/v1.0.13...v1.0.14

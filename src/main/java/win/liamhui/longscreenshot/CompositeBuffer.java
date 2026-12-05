@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
-package com.longscreenshot.systemui;
+package win.liamhui.longscreenshot;
 
 import android.graphics.Bitmap;
 import android.graphics.Canvas;

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
-package com.longscreenshot.systemui;
+package win.liamhui.longscreenshot;
 
 /**
  * Finds how far the content scrolled between two consecutive frames.

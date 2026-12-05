@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
-package com.longscreenshot.systemui;
+package win.liamhui.longscreenshot;
 
 /**
  * JVM unit tests for the pure-Java offset matcher (no Android classes involved).

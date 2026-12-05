@@ -45,6 +45,8 @@
 ## 安装
 
 1. 安装 `Native-LongScreenshot-*.*.*.apk`。
+   **从 2.x 升级：** 应用包名已改为 `win.liamhui.longscreenshot`，需要先卸载旧版；
+   LSPosed 里会作为新模块出现，作用域要重新勾选。
 2. 打开 **LSPosed 管理器 → 模块 → Native LongScreenshot**，启用模块。
 3. 勾选作用域：模块已通过 `xposedscope` 声明**推荐作用域**，模块页会直接显示
    「系统界面 / System UI」（`com.android.systemui`）与「系统框架 / System Framework」（`android`），
@@ -130,7 +132,7 @@ bash tools/bootstrap.sh
 
 # 2. 构建 + 运行 JVM 单测 + 签名
 bash tools/build.sh
-# 产物：dist/Native-LongScreenshot-2.1.0.apk
+# 产物：dist/Native-LongScreenshot-3.0.0.apk
 ```
 
 构建链为 `aapt2 link → javac(Java 8) → d8(min-api 30) → zipalign → apksigner`，不需要 Gradle / Android Studio。
@@ -143,9 +145,9 @@ bash tools/build.sh
 ```
 lsposed-module/
 ├── AndroidManifest.xml                # xposedmodule 元数据 + assets/xposed_init
-├── assets/xposed_init                 # com.longscreenshot.systemui.ModuleEntry
+├── assets/xposed_init                 # win.liamhui.longscreenshot.ModuleEntry
 ├── res/values/arrays.xml              # xposedscope：推荐作用域 com.android.systemui + android
-├── src/main/java/com/longscreenshot/systemui/
+├── src/main/java/win/liamhui/longscreenshot/
 │   ├── ModuleEntry.java               # IXposedHookLoadPackage；Hook Activity 与 system_server 音量键
 │   ├── PreviewInjector.java           # 注入「长截屏」按钮（同风格、ConstraintLayout 约束）
 │   ├── CaptureController.java         # 会话编排：预览退后台→稳定首帧→循环滑动/截图/拼接→回预览

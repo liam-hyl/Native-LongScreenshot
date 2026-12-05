@@ -9,7 +9,7 @@ set -euo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(cd "$HERE/.." && pwd)"
-VERSION="2.1.0"
+VERSION="3.0.0"
 
 # shellcheck disable=SC1091
 . "$ROOT/.toolchain/env.sh"
@@ -21,10 +21,10 @@ mkdir -p "$BUILD/classes" "$BUILD/dex" "$BUILD/tests" "$DIST"
 
 echo "==> JVM unit tests (row matcher)"
 "$JAVA_HOME/bin/javac" -encoding UTF-8 -d "$BUILD/tests" \
-  "$ROOT/src/main/java/com/longscreenshot/systemui/FrameSignature.java" \
-  "$ROOT/src/main/java/com/longscreenshot/systemui/RowMatcher.java" \
+  "$ROOT/src/main/java/win/liamhui/longscreenshot/FrameSignature.java" \
+  "$ROOT/src/main/java/win/liamhui/longscreenshot/RowMatcher.java" \
   "$ROOT/tests/RowMatcherTest.java"
-"$JAVA_HOME/bin/java" -cp "$BUILD/tests" com.longscreenshot.systemui.RowMatcherTest
+"$JAVA_HOME/bin/java" -cp "$BUILD/tests" win.liamhui.longscreenshot.RowMatcherTest
 
 echo "==> compile module sources"
 mapfile -t SOURCES < <(find "$ROOT/src/main/java" -name '*.java' | sort)
