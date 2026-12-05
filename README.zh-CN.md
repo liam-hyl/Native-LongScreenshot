@@ -4,7 +4,7 @@
 
 [English](README.md) · **中文**
 
-在 LineageOS 24（Android 17）的**原生截图预览界面**里，「编辑」按钮左侧注入一个同风格的
+在 LineageOS 的**原生截图预览界面**里，「编辑」按钮左侧注入一个同风格的
 「长截屏」按钮。点击后自动滚动、连续截图、拼接，完成后回到**同一个原生预览界面**展示长图，可以继续
 **裁剪 / 保存 / 分享 / 编辑**；保存相册。
 
@@ -82,7 +82,7 @@ I LongSS: long-screenshot button injected (parent=androidx.constraintlayout.widg
 |---|---|---|
 | 注入点 | Hook `com.android.systemui.screenshot.scroll.LongScreenshotActivity#onCreate`，把按钮作为 `R.id.edit` 的兄弟节点插入同一个 `ConstraintLayout` | 该 Activity 是唯一 inflate `res/layout/long_screenshot.xml` 的类（全 dex 仅一处引用该 layout id） |
 | 按钮样式 | 复用 `edit` 的 `background`（`screenshot_edit_background`：16dp 圆角）、`imageTintList`、16dp padding、56dp 尺寸；图标用 SystemUI 自带的 `ic_screenshot_scroll` | 与参考截图逐像素比对：FAB 56dp、右下 16dp 边距、药丸按钮 48dp 高（背景内缩 4dp） |
-| 截图 | 反射 `IWindowManager.captureDisplay(displayId, ScreenCaptureInternal.CaptureArgs, listener)` | 与 `ImageCaptureImpl.captureDisplay` 完全同构 |
+| 截图 | 反射 `IWindowManager.captureDisplay(displayId, CaptureArgs, listener)`，类为 `android.window.ScreenCaptureInternal`（Android 17）或 `android.window.ScreenCapture`（Android 14–16） | 与 `ImageCaptureImpl.captureDisplay` 完全同构 |
 | 滑动 | 反射 `IInputManager.injectInputEvent(MotionEvent, 0)` 注入完整 DOWN→MOVE*→停住→UP 手势 | SystemUI 已获授 `android.permission.INJECT_EVENTS`（`granted=true`） |
 | 拼接 | 行签名匹配重叠区、只追加新出现的内容、RGB_565 增量拼接，并带 8 项 JVM 单测 | `RowMatcher` / `FrameStitcher` / `CompositeBuffer` + `tests/RowMatcherTest.java` |
 | 拼接安全带 | 只从**屏幕中段（可用高度 55% 以上）**追加新内容：应用底栏/标签栏/悬浮按钮都在该线以下，永远不会被重复拼进长图；该线以下的剩余内容在最后从最后一帧取一次 | 纯像素拼接的常见做法，避免底栏重复 |
