@@ -1,44 +1,120 @@
 # Native LongScreenshot
 
-在 LineageOS 的**原生截图预览界面**里，「编辑」按钮左侧注入一个同风格的「长截屏」按钮。
-点击后自动滚动、连续截图、拼接，完成后回到**同一个原生预览界面**展示长图，可以继续
-**裁剪 / 保存 / 分享 / 编辑**，并保存到相册。
+[![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](https://github.com/liam-hyl/Native-LongScreenshot/blob/main/LICENSE)
 
-A native-looking **Long screenshot** button next to the "Edit" action of the LineageOS screenshot
-preview. It scrolls the page, captures and stitches the viewports and returns the long image to the
-very same native preview (crop / save / share / edit). No notification, no root shell, no Shizuku,
-no accessibility service and no MediaProjection — the module runs inside SystemUI, which already
-holds the required permissions.
+A native-looking **Long screenshot** button for the LineageOS screenshot preview. It is injected
+next to the pencil ("Edit") action; tapping it scrolls the page, captures every viewport, stitches
+them into one long image and hands it back to the very same native preview — crop, save, share and
+edit keep working.
 
-## 前置条件 / Prerequisite
+The module runs **inside SystemUI** (LSPosed), which already holds `INJECT_EVENTS` and
+`READ_FRAME_BUFFER`: no root shell, no Shizuku, no accessibility service, no MediaProjection. It
+does not modify `SystemUI.apk`, so OTA updates keep working and the native screenshot flow stays
+untouched.
 
-在「设置 → 系统 → 按键」中开启 **点击进行局部截图**；不开启时截图不会进入全屏预览，看不到按钮。
+```
+Screenshot → native preview (save/cancel/share/edit) → "Long screenshot" → auto scroll + stitch
+           → native preview (long image) → saved to Pictures/Screenshots
+```
 
-Enable **Click to partial screenshot** in Settings → System → Buttons — without it a screenshot
-never opens the full preview this module hooks.
+> **Prerequisite:** enable **Click to partial screenshot** in Settings → System → Buttons.
+> Without it a screenshot goes straight to the auto-save flow instead of the full preview this
+> module hooks, so no long-screenshot button will appear.
 
-## 安装 / Install
+## Features
 
-1. 安装本页 Release 里的 APK。
-2. LSPosed 管理器 → 模块 → **Native LongScreenshot** → 启用。
-3. 作用域（两个都必需）：**系统界面**（`com.android.systemui`）与**系统框架**（`android`）。
-4. 重启手机（系统框架 Hook 只在开机注入）。
+- Same-style button next to "Edit" (reuses SystemUI's own background, tint, padding and icon).
+- Automatic scrolling + per-screen capture + stitching; the result is put back into the **same**
+  native preview, so the native crop / save / share / edit actions keep working.
+- **Middle safe band** stitching: app bottom bars, tab bars and floating buttons are never
+  repeated in the long image.
+- Tolerates dynamic content (collapsing toolbars, video/GIF) with a peak-margin matcher.
+- **Volume key stops the capture** — the key is consumed in system_server: volume does not change
+  and no panel appears. There is no notification and no other stop control.
+- Height limit is **measured**, not guessed: the module probes `GL_MAX_TEXTURE_SIZE` and keeps the
+  stitched image below the GPU layer limit, which is what prevents fully black saved PNGs.
+- 7 JVM unit tests for the offset matcher; the build needs no Gradle.
 
-## 兼容性 / Compatibility
+## Requirements
 
-| LineageOS | Android | 状态 / Status |
+| Item | Requirement |
+|---|---|
+| ROM | LineageOS 24 (Android 17) — **verified**; LineageOS 22/23 — experimental |
+| Framework | LSPosed (legacy Xposed API 82); KernelSU or Magisk |
+| Setting | **Click to partial screenshot** enabled (Settings → System → Buttons) |
+
+## Install
+
+1. Install the APK from [Releases](https://github.com/Xposed-Modules-Repo/win.liamhui.longscreenshot/releases).
+2. LSPosed Manager → Modules → **Native LongScreenshot** → enable.
+3. Scopes (**both required**): **System UI** (`com.android.systemui`) and **System Framework**
+   (`android`).
+4. **Reboot** — the system_server hook is only injected at boot.
+
+Verify with `adb logcat -s LongSS`; after taking a screenshot you should see
+`hook installed: com.android.systemui.screenshot.scroll.LongScreenshotActivity#onCreate`.
+
+## Usage
+
+1. Take a screenshot (Power + Volume Down) — the native preview opens.
+2. Tap the new **double-chevron** button to the left of "Edit".
+3. The preview goes to the background and the current app scrolls up screen by screen. **Do not
+   touch the screen while this runs.** To stop early **press a volume key** — the key is consumed
+   (volume unchanged, no panel) and what was captured so far is stitched and shown.
+4. The preview returns with the long image: drag the handles to crop, **Save** writes
+   `Pictures/Screenshots/Screenshot_<time>_<app>.png`, Share / Edit behave like the native ones.
+
+## Compatibility
+
+| LineageOS | Android | Status |
 |---|---|---|
-| 24.x | 17 | 已验证 / Verified |
-| 22.x – 23.x | 15 – 16 | 实验性 / Experimental |
-| 21.x 及更早 | ≤ 14 | 不支持 / Not supported |
-| 基于 LineageOS 的 ROM | — | 未验证，请自行测试 / Untested, test it yourself |
+| **24.x** | 17 | **Verified** |
+| 22.x – 23.x | 15 – 16 | Experimental: same preview flow, capture API fallback |
+| 21.x and older | ≤ 14 | Not supported (different screenshot flow) |
+| LineageOS-based ROMs | — | Untested — please test it yourself |
+| Non-LineageOS ROMs | — | Not supported; the module fails safe |
 
-模块与 CPU 架构无关（纯 dex）。失败时安全退出：不注入、不崩溃、不影响原生截图。
+The module is architecture independent (pure dex). On unsupported ROMs it simply does not inject —
+no crash, native screenshots unaffected.
 
-The module is architecture independent (pure dex) and fails safe.
+## Known limitations
 
-## 链接 / Links
+- Captures **downward from the current viewport** (no scroll-to-top, to avoid pull-to-refresh).
+- One image is capped by the GPU layer limit (`GL_MAX_TEXTURE_SIZE − 512`, ≈15,900 px on a 16k
+  GPU); longer pages are truncated.
+- Vertical scrolling only.
+- `FLAG_SECURE` screens capture black (the module reports it and restores the preview).
+- Heavily animated pages can confuse the stitcher.
 
-- 源码与完整文档 / Source & full docs: <https://github.com/liam-hyl/Native-LongScreenshot>
-- 更新日志 / Changelog: <https://github.com/liam-hyl/Native-LongScreenshot/blob/main/CHANGELOG.md>
-- 许可证 / License: GPL-3.0-only
+## Troubleshooting
+
+| Symptom | Fix |
+|---|---|
+| No long-screenshot button | Make sure **Click to partial screenshot** is enabled and screenshots open the full preview; then check `adb logcat -s LongSS` |
+| "System Framework scope required" toast | Enable `android` in LSPosed and reboot |
+| Capture says the page does not scroll | The app underneath is not scrollable |
+| Saved image fully black | Should not happen: the height is capped below the GPU limit — report it with the log |
+| Repeated / missing rows | Dynamic content; retry on a static page |
+
+## Links
+
+- **Source code, issues, full documentation:** <https://github.com/liam-hyl/Native-LongScreenshot>
+- **Changelog:** <https://github.com/liam-hyl/Native-LongScreenshot/blob/main/CHANGELOG.md>
+- **中文说明:** <https://github.com/liam-hyl/Native-LongScreenshot/blob/main/README.zh-CN.md>
+
+## 中文速览
+
+在 LineageOS 截图预览界面「编辑」按钮左侧注入一个同风格的「长截屏」按钮：点击后自动滚动、
+连续截图、拼接，回到**同一个原生预览**继续裁剪 / 保存 / 分享 / 编辑。
+
+- **前置**：设置 → 系统 → 按键 → 打开「点击进行局部截图」；
+- **安装**：装 APK → LSPosed 启用 → 作用域勾「系统界面」+「系统框架」→ 重启；
+- **停止**：滚动中按音量键（音量不变、无面板），没有通知栏；
+- **限制**：从当前视口向下截、单图上限约 15,900 px、仅纵向滚动；
+- **兼容**：LineageOS 24 已验证，22/23 实验性，基于 LOS 的 ROM 请自行测试。
+
+## License
+
+**GPL-3.0-only** — see the [LICENSE](https://github.com/liam-hyl/Native-LongScreenshot/blob/main/LICENSE)
+and [NOTICE](https://github.com/liam-hyl/Native-LongScreenshot/blob/main/NOTICE) in the source
+repository.
