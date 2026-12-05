@@ -30,7 +30,7 @@
 
 | LineageOS | Android | 状态 |
 |---|---|---|
-| **24.x** | 17 | **已验证**（POCO F6 / peridot，KernelSU + LSPosed） |
+| **24.x** | 17 | **已验证** |
 | 22.x – 23.x | 15 – 16 | 实验性：预览流程相同（`screenshot.scroll.*`），截图接口走 `android.window.ScreenCapture` 回退，尚未真机验证 |
 | 21.x 及更早 | ≤ 14 | 不支持：截图流程不同（悬浮 chip，而非全屏预览 Activity） |
 | 基于 LineageOS 的 ROM（crDroid 及其它衍生版） | — | **未验证，请自行测试**：多数会继承同样的截图代码，但不做任何保证；请先看日志、确认按钮正常后再依赖它 |
