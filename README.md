@@ -9,6 +9,7 @@ An LSPosed module that adds a native-looking **"Long screenshot"** button next t
 captures every viewport, stitches them into one long image and hands it back to the very same
 native preview — crop, save, share and edit keep working, and the file lands in the system
 gallery.
+## You need to enable **Click to partial screenshot** in Settings → System → Buttons.
 
 ```
 Screenshot → native preview (save/cancel/share/edit) → "Long screenshot" → auto scroll + stitch
