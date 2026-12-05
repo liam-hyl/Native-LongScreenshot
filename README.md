@@ -35,7 +35,7 @@ The module targets the LineageOS screenshot implementation, not a specific Andro
 
 | LineageOS | Android | Status |
 |---|---|---|
-| **24.x** | 17 | **Verified** (POCO F6 / peridot, KernelSU + LSPosed) |
+| **24.x** | 17 | **Verified** |
 | 22.x – 23.x | 15 – 16 | Experimental: same preview flow (`screenshot.scroll.*`); the capture API is bound through the `android.window.ScreenCapture` fallback and has not been tested on hardware |
 | 21.x and older | ≤ 14 | Not supported: the screenshot flow differs (floating chip instead of the full preview activity) |
 | LineageOS-based ROMs (crDroid, other forks) | — | **Untested — please test it yourself.** They usually inherit the same screenshot code, but nothing is guaranteed; check the log and the button before relying on it |
