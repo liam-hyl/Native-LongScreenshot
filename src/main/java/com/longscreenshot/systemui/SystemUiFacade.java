@@ -4,9 +4,7 @@ package com.longscreenshot.systemui;
 
 import android.app.Activity;
 import android.content.Context;
-import android.content.Intent;
 import android.graphics.Insets;
-import android.net.Uri;
 import android.os.Process;
 import android.os.UserHandle;
 import android.util.DisplayMetrics;
@@ -14,13 +12,11 @@ import android.view.Display;
 import android.view.View;
 import android.view.WindowInsets;
 
-import java.lang.reflect.Method;
-
 /**
  * Access to the SystemUI activity state we need, verified against the shipped APK:
  * {@code LongScreenshotActivity} exposes public fields {@code mLongScreenshot}
  * ({@code ScrollCaptureController$BitmapScreenshot}), {@code mLongScreenshotHolder}
- * ({@code LongScreenshotData}), {@code mActionIntentCreator} and {@code mScreenshotUserHandle}.
+ * ({@code LongScreenshotData}) and {@code mScreenshotUserHandle}.
  */
 final class SystemUiFacade {
 
@@ -45,10 +41,6 @@ final class SystemUiFacade {
 
     static Object holder(Activity activity) {
         return Reflect.get(activity, "mLongScreenshotHolder");
-    }
-
-    static Object actionIntentCreator(Activity activity) {
-        return Reflect.get(activity, "mActionIntentCreator");
     }
 
     static UserHandle userHandle(Activity activity) {
@@ -100,34 +92,5 @@ final class SystemUiFacade {
             metrics = activity.getResources().getDisplayMetrics();
         }
         return new int[]{metrics.widthPixels, metrics.heightPixels};
-    }
-
-    /**
-     * Build the same intent SystemUI uses to open the preview, preferring the real
-     * {@code ActionIntentCreator} so future extra keys are kept in sync.
-     */
-    static Intent createLongScreenshotIntent(Object creator, Context context, UserHandle user, Uri uri) {
-        if (creator != null) {
-            Method method = Reflect.method(creator.getClass(), "createLongScreenshotIntent",
-                    UserHandle.class, Uri.class);
-            if (method != null) {
-                try {
-                    Object intent = method.invoke(creator, user, uri);
-                    if (intent instanceof Intent) {
-                        return (Intent) intent;
-                    }
-                } catch (Throwable throwable) {
-                    ModuleLog.w("createLongScreenshotIntent failed: " + throwable);
-                }
-            }
-        }
-        Intent intent = new Intent();
-        intent.setClassName(SYSTEMUI_PACKAGE, ACTIVITY_CLASS);
-        intent.putExtra("screenshot-userhandle", user);
-        intent.putExtra("original-screenshot", uri);
-        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK
-                | Intent.FLAG_ACTIVITY_MULTIPLE_TASK
-                | Intent.FLAG_ACTIVITY_NO_ANIMATION);
-        return intent;
     }
 }

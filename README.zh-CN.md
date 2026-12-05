@@ -21,8 +21,22 @@
 
 | 项目 | 要求 |
 |---|---|
-| 设备 | LineageOS 24.0（Android 17），其他版本未知，可自行测试 |
+| 设备 | 已验证 LineageOS 24.0（Android 17）；LineageOS 22/23（Android 15/16）为实验性支持，见下方「兼容性」 |
 | 框架 | LSPosed（支持 legacy Xposed API 82），KernelSU 可，普通 Magisk 亦可 |
+
+## 兼容性
+
+模块适配的是 **LineageOS 的截图实现**，不是某个 Android 版本号：
+
+| LineageOS | Android | 状态 |
+|---|---|---|
+| **24.x** | 17 | **已验证**（POCO F6 / peridot，KernelSU + LSPosed） |
+| 22.x – 23.x | 15 – 16 | 实验性：预览流程相同（`screenshot.scroll.*`），截图接口走 `android.window.ScreenCapture` 回退，尚未真机验证 |
+| 21.x 及更早 | ≤ 14 | 不支持：截图流程不同（悬浮 chip，而非全屏预览 Activity） |
+| 非 LineageOS ROM | — | 不支持；模块会安全失败（不注入、不崩溃、不影响原生截图） |
+
+模块与 CPU 架构无关（纯 dex）。前提是目标 SystemUI 具备 `INJECT_EVENTS`、`READ_FRAME_BUFFER`、
+`WRITE_SECURE_SETTINGS` 权限（AOSP 系 SystemUI 默认都有）。
 
 ## 安装
 
@@ -112,7 +126,7 @@ bash tools/bootstrap.sh
 
 # 2. 构建 + 运行 JVM 单测 + 签名
 bash tools/build.sh
-# 产物：dist/Native-LongScreenshot-2.0.0.apk
+# 产物：dist/Native-LongScreenshot-2.1.0.apk
 ```
 
 构建链为 `aapt2 link → javac(Java 8) → d8(min-api 30) → zipalign → apksigner`，不需要 Gradle / Android Studio。

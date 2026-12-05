@@ -26,8 +26,22 @@ process the ROM's own `com.android.systemui` package already holds
 
 | Item | Requirement |
 |---|---|
-| Device | LineageOS 24.0 (Android 17). Other versions are untested — try at your own risk |
+| Device | LineageOS 24.0 (Android 17) is verified; LineageOS 22/23 (Android 15/16) are experimental, see **Compatibility** below |
 | Framework | LSPosed (legacy Xposed API 82), with KernelSU or Magisk |
+
+## Compatibility
+
+The module targets the LineageOS screenshot implementation, not a specific Android version:
+
+| LineageOS | Android | Status |
+|---|---|---|
+| **24.x** | 17 | **Verified** (POCO F6 / peridot, KernelSU + LSPosed) |
+| 22.x – 23.x | 15 – 16 | Experimental: same preview flow (`screenshot.scroll.*`); the capture API is bound through the `android.window.ScreenCapture` fallback and has not been tested on hardware |
+| 21.x and older | ≤ 14 | Not supported: the screenshot flow differs (floating chip instead of the full preview activity) |
+| Non-LineageOS ROMs | — | Not supported; the module fails safe (no injection, no crash, native screenshot untouched) |
+
+The module is architecture independent (pure dex). It needs a SystemUI that holds
+`INJECT_EVENTS`, `READ_FRAME_BUFFER` and `WRITE_SECURE_SETTINGS` (all AOSP-derived SystemUI builds do).
 
 ## Installation
 
@@ -127,7 +141,7 @@ bash tools/bootstrap.sh
 
 # 2. Build + run the JVM unit tests + sign
 bash tools/build.sh
-# artefact: dist/Native-LongScreenshot-2.0.0.apk
+# artefact: dist/Native-LongScreenshot-2.1.0.apk
 ```
 
 The chain is `aapt2 link → javac (Java 8) → d8 (min-api 30) → zipalign → apksigner`; no Gradle or

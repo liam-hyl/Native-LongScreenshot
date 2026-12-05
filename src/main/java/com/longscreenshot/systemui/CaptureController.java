@@ -33,7 +33,6 @@ final class CaptureController implements Runnable {
     private final Context appContext;
     private final Object bitmapScreenshot;
     private final Object holder;
-    private final Object actionIntentCreator;
     private final UserHandle userHandle;
     private final int displayId;
     private final int width;
@@ -54,13 +53,12 @@ final class CaptureController implements Runnable {
     private final AtomicBoolean finished = new AtomicBoolean(false);
 
     private CaptureController(Context appContext, Activity activity, Object bitmapScreenshot,
-                              Object holder, Object actionIntentCreator, UserHandle userHandle,
+                              Object holder, UserHandle userHandle,
                               int displayId, int width, int height, int bandTop, int bandBottom) {
         this.appContext = appContext;
         this.activity = activity;
         this.bitmapScreenshot = bitmapScreenshot;
         this.holder = holder;
-        this.actionIntentCreator = actionIntentCreator;
         this.userHandle = userHandle;
         this.displayId = displayId;
         this.width = width;
@@ -110,7 +108,6 @@ final class CaptureController implements Runnable {
                     activity,
                     bitmapScreenshot,
                     holder,
-                    SystemUiFacade.actionIntentCreator(activity),
                     SystemUiFacade.userHandle(activity),
                     SystemUiFacade.displayId(activity),
                     width, height, bandTop, bandBottom);
@@ -429,10 +426,6 @@ final class CaptureController implements Runnable {
 
     Object holder() {
         return holder;
-    }
-
-    Object actionIntentCreator() {
-        return actionIntentCreator;
     }
 
     UserHandle userHandle() {

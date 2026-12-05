@@ -5,6 +5,23 @@ All notable changes to **Native-LongScreenshot for LineageOS SystemUI** are docu
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.1.0] - 2026-12-05
+
+### Added
+- Capture-API fallback for Android 14–16 (LineageOS 21–23): the module binds
+  `android.window.ScreenCaptureInternal` on Android 17 and falls back to the public
+  `android.window.ScreenCapture` elsewhere. The class actually used is logged:
+  `ScreenCaptureApi ready via android.window.ScreenCaptureInternal …`.
+
+### Changed
+- Removed the unused `ActionIntentCreator` plumbing (the preview is replaced in place, nothing
+  relaunches the activity any more), which also removes a hard dependency on a field that
+  LineageOS 22 does not have.
+
+### Notes
+- LineageOS 24 (Android 17) stays the only hardware-verified target; LineageOS 22/23 share the same
+  preview classes and flow but are untested.
+
 ## [2.0.0] - 2026-12-04
 
 ### Changed
@@ -163,6 +180,7 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   `IWindowManager.captureDisplay`, scroll injection through `IInputManager.injectInputEvent`,
   row-signature stitching with a JVM unit test, native preview reuse and gallery save.
 
+[2.1.0]: https://github.com/liam-hyl/Native-LongScreenshot/compare/v2.0.0...v2.1.0
 [2.0.0]: https://github.com/liam-hyl/Native-LongScreenshot/compare/v1.0.14...v2.0.0
 [1.0.14]: https://github.com/liam-hyl/Native-LongScreenshot/compare/v1.0.13...v1.0.14
 [1.0.13]: https://github.com/liam-hyl/Native-LongScreenshot/compare/v1.0.12...v1.0.13
