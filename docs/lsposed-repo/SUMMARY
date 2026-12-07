@@ -1,1 +1,1 @@
-LineageOS 截图预览里的原生风格长截屏按钮：自动滚动、连续截图、拼接后回到原生预览（保存/裁剪/分享/编辑），无需 root/Shizuku/无障碍。A native-looking long-screenshot button for the LineageOS screenshot preview — auto scroll, capture and stitch, then back to the native preview. No root, Shizuku or accessibility needed.
+LineageOS 局部截图预览的长截屏按钮：自动滚动、逐屏截图、拼接后回到同一预览，继续裁剪、保存、分享、编辑。其它带 LineageOS 局部截图补丁的类原生 ROM 同样可用。A long-screenshot button for the LineageOS partial-screenshot preview: scroll, capture and stitch, then back to the same preview for crop, save, share and edit. Also usable on custom ROMs carrying the same LineageOS patch.
