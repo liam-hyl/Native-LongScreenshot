@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 <!--
-  Native-LongScreenshot for LineageOS SystemUI.
+  Native-LongScreenshot.
 
   Pure runtime injection into com.android.systemui (process :screenshot).
   SystemUI.apk is never modified, so the module survives OTA and keeps the
@@ -28,7 +28,7 @@
             android:value="true" />
         <meta-data
             android:name="xposeddescription"
-            android:value="在LineageOS原生截图预览界面注入「长截屏」按钮。需要在「设置 → 系统 → 按键」中开启点击进行局部截图" />
+            android:value="在截图预览界面注入「长截屏」按钮（LineageOS 及带其局部截图补丁的 ROM）。需要开启「设置 → 系统 → 按键」中的「点击进行局部截图」" />
         <meta-data
             android:name="xposedminversion"
             android:value="82" />
