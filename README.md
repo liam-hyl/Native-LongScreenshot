@@ -114,6 +114,7 @@ Pictures/Screenshots/Screenshot_<time>_<app>.png
   - For example, on a device with a 16K maximum texture size the limit is about 15900 px, usually about 6 screens. Content beyond the limit is truncated but the image is still exported normally.
 - Only vertical scrolling is supported; horizontal lists and ViewPager paging are not.
 - `FLAG_SECURE` screens cannot be captured properly and usually produce a black image; on an empty frame the module restores the original preview.
+- The composite is 8-bit. Frames keep their own `Bitmap.Config` (`ARGB_8888`, `RGB_565` stays 565); higher bit depths (`RGBA_F16`, `RGBA_1010102`) are not preserved, and SystemUI's export path (`HardwareRenderer.createHardwareBitmap`) is `RGBA_8888` as well, so a long image cannot carry HDR.
 - Dynamic content such as video, GIF and scrolling captions can affect frame matching and stitching.
 - The module depends on SystemUI internal class names and fields. A ROM update that changes them is logged and the related operation stops.
 

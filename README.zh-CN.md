@@ -114,6 +114,7 @@ Pictures/Screenshots/Screenshot_<时间>_<应用>.png
   - 例如，最大纹理尺寸为 16K 的设备，实际上限约为 15900 px，通常约 6 屏。超过上限的部分会被截断，但图片仍会正常导出。
 - 目前只支持纵向滚动，不支持横向列表或 ViewPager 翻页。
 - `FLAG_SECURE` 界面无法正常截图，通常会得到黑图；模块检测到空帧后会恢复原预览。
+- 合成固定 8 位。帧保持自己的 `Bitmap.Config`（`ARGB_8888`，`RGB_565` 的帧保持 565）；更高位深（`RGBA_F16`、`RGBA_1010102`）不会保留，SystemUI 保存时 `HardwareRenderer.createHardwareBitmap` 生成的是 `RGBA_8888` 硬件位图，长图没有 HDR。
 - 视频、GIF、滚动字幕等动态内容可能影响帧匹配和拼接结果。
 - 模块依赖 SystemUI 的内部类名和字段。ROM 更新如果修改了这些实现，模块会记录日志并停止相关操作。
 
