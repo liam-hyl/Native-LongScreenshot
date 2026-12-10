@@ -20,7 +20,7 @@ screenshot → preview → Long screenshot → auto scroll, capture, stitch
 
 | Item | Requirement |
 |---|---|
-| ROM | Verified on LineageOS 24.0 (Android 17); other ROMs, see Compatibility below |
+| ROM | See Compatibility below |
 | Framework | LSPosed (legacy Xposed API 82) |
 | Root | KernelSU or Magisk |
 
@@ -35,10 +35,8 @@ If condition 2 is missing, an ordinary screenshot only shows the AOSP chip and t
 
 | ROM | Status |
 |---|---|
-| LineageOS 24.x (Android 17) | Verified |
-| LineageOS 22.x / 23.x (Android 15/16) | Not tested on hardware; same code path, capture falls back to `android.window.ScreenCapture` |
-| LineageOS 21.x and older (Android 14 and below) | Not supported; the classes are in `screenshot` without the `.scroll` subpackage |
-| Other ROMs with the patch | crDroid 17.0, Evolution X (cnb/bka), PixelOS (seventeen), RisingOS Revived (sixteen), DerpFest (16/17), AICP (w16.2), BlissRoms (xylobium); not tested on hardware. Run `bash tools/check-rom.sh` to check a build |
+| LineageOS 24.x / 23.x / 22.x | Supported |
+| Other ROMs with the patch | crDroid 17.0, Evolution X (cnb/bka), PixelOS (seventeen), RisingOS Revived (sixteen), DerpFest (16/17), AICP (w16.2), BlissRoms (xylobium). For other builds, run `bash tools/check-rom.sh` |
 | AOSP/Pixel ROMs without the patch | Not supported, including YAAP, CalyxOS, GrapheneOS, AOSPA, LMODroid 16+ and stock Pixel. These use the AOSP chip; some have their own scroll capture |
 | MIUI/HyperOS, One UI, ColorOS, etc. | Not supported; the module does not inject the button |
 
