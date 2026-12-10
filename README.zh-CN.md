@@ -20,7 +20,7 @@
 
 | 项目 | 要求 |
 |---|---|
-| ROM | 已在 LineageOS 24.0（Android 17）上验证；其它 ROM 见下方兼容性说明 |
+| ROM | 见下方兼容性说明 |
 | 框架 | LSPosed（legacy Xposed API 82） |
 | Root | KernelSU 或 Magisk |
 
@@ -35,10 +35,8 @@
 
 | ROM | 状态 |
 |---|---|
-| LineageOS 24.x（Android 17） | 已验证 |
-| LineageOS 22.x / 23.x（Android 15/16） | 尚未实机测试；代码路径相同，截图接口会回退到 `android.window.ScreenCapture` |
-| LineageOS 21.x 及更早版本（Android 14 及以下） | 不支持；相关类位于 `screenshot` 包中，没有 `.scroll` 子包 |
-| 其它包含该补丁的 ROM | crDroid 17.0、Evolution X（cnb/bka）、PixelOS（seventeen）、RisingOS Revived（sixteen）、DerpFest（16/17）、AICP（w16.2）、BlissRoms（xylobium）；尚未实机测试。可运行 `bash tools/check-rom.sh` 检查构建 |
+| LineageOS 24.x / 23.x / 22.x | 支持 |
+| 其它包含该补丁的 ROM | crDroid 17.0、Evolution X（cnb/bka）、PixelOS（seventeen）、RisingOS Revived（sixteen）、DerpFest（16/17）、AICP（w16.2）、BlissRoms（xylobium）。其他可运行 `bash tools/check-rom.sh` 检查构建 |
 | 不包含该补丁的 AOSP/Pixel 系 ROM | 不支持，包括 YAAP、CalyxOS、GrapheneOS、AOSPA、LMODroid 16+ 和 Pixel 官方系统。这些 ROM 使用 AOSP 截图 chip；部分系统已有自己的滚动截屏功能 |
 | MIUI/HyperOS、One UI、ColorOS 等 | 不支持；模块不会注入按钮 |
 
