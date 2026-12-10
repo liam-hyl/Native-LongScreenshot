@@ -162,7 +162,7 @@ bash tools/build.sh
 Output:
 
 ```text
-dist/Native-LongScreenshot-3.0.0.apk
+dist/Native-LongScreenshot-3.0.1.apk
 ```
 
 Build chain:

@@ -9,15 +9,17 @@ import android.graphics.Rect;
 /**
  * Incrementally assembled long screenshot.
  *
- * <p>A single {@code RGB_565} bitmap of {@code width x maxHeight} is allocated up front (about
- * 29 MB for 1220 x 12000) and rows are copied in as they are discovered; that keeps the memory
- * peak far lower than keeping every frame around. RGB_565 halves the footprint and is what the
- * original project used as well.</p>
+ * <p>A single bitmap of {@code width x maxHeight} is allocated up front and rows are copied in as
+ * they are discovered; that keeps the memory peak far lower than keeping every frame around. The
+ * buffer is {@code ARGB_8888}: {@code RGB_565} stores red/blue with 5 bits and green with 6, which
+ * shifts some light grays a few levels towards green (visible on large near-white surfaces). It is
+ * still used as a fallback when the 8888 allocation fails.</p>
  */
 final class CompositeBuffer {
 
     private final Bitmap bitmap;
     private final Canvas canvas;
+    private final Bitmap.Config config;
     private final int width;
     private final Rect source = new Rect();
     private final Rect destination = new Rect();
@@ -25,8 +27,23 @@ final class CompositeBuffer {
 
     CompositeBuffer(int width, int maxHeight) {
         this.width = width;
-        this.bitmap = Bitmap.createBitmap(width, maxHeight, Bitmap.Config.RGB_565);
+        Bitmap.Config chosen = Bitmap.Config.ARGB_8888;
+        Bitmap created;
+        try {
+            created = Bitmap.createBitmap(width, maxHeight, chosen);
+        } catch (OutOfMemoryError error) {
+            ModuleLog.w("ARGB_8888 composite failed (" + error + "), falling back to RGB_565");
+            chosen = Bitmap.Config.RGB_565;
+            created = Bitmap.createBitmap(width, maxHeight, chosen);
+        }
+        this.bitmap = created;
+        this.config = chosen;
         this.canvas = new Canvas(bitmap);
+        ModuleLog.i("composite buffer " + width + "x" + maxHeight + " " + chosen);
+    }
+
+    Bitmap.Config config() {
+        return config;
     }
 
     int usedRows() {
@@ -77,7 +94,14 @@ final class CompositeBuffer {
         if (rows >= bitmap.getHeight()) {
             return bitmap;
         }
-        Bitmap cropped = Bitmap.createBitmap(bitmap, 0, 0, width, rows);
+        Bitmap cropped;
+        try {
+            cropped = Bitmap.createBitmap(bitmap, 0, 0, width, rows);
+        } catch (OutOfMemoryError error) {
+            ModuleLog.e("cropping the composite failed (" + error + ")");
+            recycle();
+            return null;
+        }
         recycle();
         return cropped;
     }

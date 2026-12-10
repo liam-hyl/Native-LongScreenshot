@@ -5,6 +5,15 @@ All notable changes to **Native-LongScreenshot** are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.0.1] - 2026-12-10
+
+### Fixed
+- Light surfaces (near-white backgrounds such as the Settings app) came out slightly green in the
+  stitched image: the composite buffer used `RGB_565`, whose 5/6/5-bit channels push some light
+  grays a few levels towards green. The buffer is now `ARGB_8888`, with `RGB_565` only as a
+  fallback when that allocation fails. The chosen config is logged as
+  `composite buffer <w>x<h> ARGB_8888|RGB_565`.
+
 ## [3.0.0] - 2026-12-05
 
 ### Changed
@@ -191,6 +200,7 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   `IWindowManager.captureDisplay`, scroll injection through `IInputManager.injectInputEvent`,
   row-signature stitching with a JVM unit test, native preview reuse and gallery save.
 
+[3.0.1]: https://github.com/liam-hyl/Native-LongScreenshot/compare/v3.0.0...v3.0.1
 [3.0.0]: https://github.com/liam-hyl/Native-LongScreenshot/compare/v2.1.0...v3.0.0
 [2.1.0]: https://github.com/liam-hyl/Native-LongScreenshot/compare/v2.0.0...v2.1.0
 [2.0.0]: https://github.com/liam-hyl/Native-LongScreenshot/compare/v1.0.14...v2.0.0

@@ -162,7 +162,7 @@ bash tools/build.sh
 生成文件：
 
 ```text
-dist/Native-LongScreenshot-3.0.0.apk
+dist/Native-LongScreenshot-3.0.1.apk
 ```
 
 构建流程：

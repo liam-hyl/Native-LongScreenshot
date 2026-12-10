@@ -54,10 +54,11 @@ final class CaptureConfig {
         // out completely black (the preview itself only scales on screen, which makes the bug
         // look like a save-only problem). GpuLimits probes GL_MAX_TEXTURE_SIZE at runtime.
         int layerLimit = gpuMaxLayer > 0 ? gpuMaxLayer : 16000;
-        // RGB_565 rows cost screenWidth * 2 bytes; the final crop temporarily doubles that,
-        // which is still fine for SystemUI's heap and the session aborts gracefully on OOM.
-        int budgetBytes = 40 * 1024 * 1024;
-        int byMemory = budgetBytes / Math.max(1, screenWidth * 2);
+        // ARGB_8888 rows cost screenWidth * 4 bytes; the final crop temporarily doubles that.
+        // The composite falls back to RGB_565 if the allocation fails, so this budget keeps the
+        // previous height caps on every screen width.
+        int budgetBytes = 80 * 1024 * 1024;
+        int byMemory = budgetBytes / Math.max(1, screenWidth * 4);
         int maxComposite = Math.max(6000, Math.min(layerLimit, byMemory));
         return new CaptureConfig(
                 swipe,
