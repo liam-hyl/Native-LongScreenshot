@@ -180,7 +180,6 @@ final class CaptureController implements Runnable {
                 scrollToTop(startedAt);
             }
 
-            stitcher = new FrameStitcher(width, height, bandTop, bandBottom, config);
             // Wait until the app underneath is fully visible again (the preview window was just
             // dismissed) so frame 0 is not a half-faded transition.
             Bitmap first = awaitStableFrame(2500);
@@ -191,6 +190,9 @@ final class CaptureController implements Runnable {
                 first.recycle();
                 throw new IllegalStateException("画面为空（可能是安全界面）");
             }
+            Bitmap.Config frameConfig = first.getConfig();
+            ModuleLog.i("frame config=" + frameConfig + " colorSpace=" + colorSpaceName(first));
+            stitcher = new FrameStitcher(width, height, bandTop, bandBottom, config, frameConfig);
             stitcher.start(first);
 
             int frames = 0;
@@ -387,6 +389,15 @@ final class CaptureController implements Runnable {
             return reader.read(bitmap);
         } finally {
             bitmap.recycle();
+        }
+    }
+
+    private static String colorSpaceName(Bitmap bitmap) {
+        try {
+            android.graphics.ColorSpace space = bitmap.getColorSpace();
+            return space != null ? space.getName() : "null";
+        } catch (Throwable throwable) {
+            return "?";
         }
     }
 

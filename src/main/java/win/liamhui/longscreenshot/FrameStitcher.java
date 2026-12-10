@@ -16,9 +16,9 @@ import android.graphics.Bitmap;
  *   <li>fixed elements are handled: the status bar appears once at the top, an app's bottom
  *       toolbar / tab bar is detected after the first swipe and appears once at the bottom,
  *       exactly like the platform's scroll-capture result;</li>
- *   <li>memory is bounded: rows are appended into one pre-allocated bitmap
- *       ({@code ARGB_8888}, {@code RGB_565} when that allocation fails) and only the previous
- *       frame is kept for matching.</li>
+ *   <li>memory is bounded: rows are appended into one pre-allocated bitmap whose config follows
+ *       the captured frames ({@code ARGB_8888}, {@code RGB_565} only for 565 frames or when the
+ *       8888 allocation fails) and only the previous frame is kept for matching.</li>
  * </ul>
  */
 final class FrameStitcher {
@@ -49,14 +49,15 @@ final class FrameStitcher {
     private boolean started;
     private int appendedRows;
 
-    FrameStitcher(int width, int height, int bandTop, int bandBottom, CaptureConfig config) {
+    FrameStitcher(int width, int height, int bandTop, int bandBottom, CaptureConfig config,
+                  Bitmap.Config frameConfig) {
         this.width = width;
         this.height = height;
         this.bandTop = bandTop;
         this.bandBottom = bandBottom;
         this.config = config;
         this.reader = new FrameReader(width, height, bandTop, bandBottom);
-        this.buffer = new CompositeBuffer(width, config.maxCompositeHeight);
+        this.buffer = new CompositeBuffer(width, config.maxCompositeHeight, frameConfig);
         this.expectedStep = config.swipeDistance;
         this.effectiveBottom = bandBottom;
     }

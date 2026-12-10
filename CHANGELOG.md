@@ -10,9 +10,10 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ### Fixed
 - Light surfaces (near-white backgrounds such as the Settings app) came out slightly green in the
   stitched image: the composite buffer used `RGB_565`, whose 5/6/5-bit channels push some light
-  grays a few levels towards green. The buffer is now `ARGB_8888`, with `RGB_565` only as a
-  fallback when that allocation fails. The chosen config is logged as
-  `composite buffer <w>x<h> ARGB_8888|RGB_565`.
+  grays a few levels towards green. The composite buffer config now follows the captured frames
+  (`ARGB_8888` for 8888 frames), and `RGB_565` is used only for 565 frames or when the 8888
+  allocation fails. The frame config, its color space and the chosen buffer config are logged
+  (`frame config=... colorSpace=...`, `composite buffer <w>x<h> ...`).
 
 ## [3.0.0] - 2026-12-05
 
