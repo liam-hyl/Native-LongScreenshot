@@ -100,7 +100,7 @@ Pictures/Screenshots/Screenshot_<时间>_<应用>.png
 | 按钮样式 | 复用编辑按钮的背景、色调和 padding，尺寸为 56dp；图标使用 `ic_screenshot_scroll` |
 | 屏幕采集 | 通过 `IWindowManager.captureDisplay(displayId, CaptureArgs, listener)` 调用 `ScreenCaptureInternal`（Android 17）或 `ScreenCapture`（Android 14–16） |
 | 滚动操作 | 通过 `IInputManager.injectInputEvent(MotionEvent, 0)` 注入 DOWN、MOVE 和 UP 事件 |
-| 图像拼接 | 匹配相邻帧的重叠行，只追加新增部分；使用 RGB_565 增量合成。相关类为 `RowMatcher`、`FrameStitcher` 和 `CompositeBuffer`，包含 9 个 JVM 测试 |
+| 图像拼接 | 匹配相邻帧的重叠行，只追加新增部分；按帧的 `Bitmap.Config` 增量合成（`ARGB_8888`，帧本身是 `RGB_565` 或 8888 分配失败时才用 565）。相关类为 `RowMatcher`、`FrameStitcher` 和 `CompositeBuffer`，包含 9 个 JVM 测试 |
 | 拼接范围 | 每帧只从可用高度上方 55% 的区域追加内容，减少底部导航栏、标签栏和悬浮按钮造成的重复；最后一帧再补入底部区域 |
 | 预览回填 | 替换 `BitmapScreenshot` 中的 `mBitmap` / `mBitmapDrawable`，重新放入 `LongScreenshotData`；必要时直接替换 `mPreview` 的 drawable |
 | 保存 | 优先使用 SystemUI 的 `ImageExporter` 保存到 MediaStore；失败时回退到模块自己的 MediaStore 保存逻辑 |

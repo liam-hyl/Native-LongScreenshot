@@ -100,7 +100,7 @@ Pictures/Screenshots/Screenshot_<time>_<app>.png
 | Button style | Reuse the edit button's background, tint and padding; size 56dp; icon `ic_screenshot_scroll` |
 | Screen capture | `IWindowManager.captureDisplay(displayId, CaptureArgs, listener)` with `ScreenCaptureInternal` (Android 17) or `ScreenCapture` (Android 14–16) |
 | Scrolling | `IInputManager.injectInputEvent(MotionEvent, 0)` with DOWN, MOVE and UP events |
-| Stitching | Match overlapping rows between consecutive frames and append only new content; incremental RGB_565 composition. Classes: `RowMatcher`, `FrameStitcher`, `CompositeBuffer`; 9 JVM tests |
+| Stitching | Match overlapping rows between consecutive frames and append only new content; incremental composition in the frame's `Bitmap.Config` (`ARGB_8888`, `RGB_565` only for 565 frames or when the 8888 allocation fails). Classes: `RowMatcher`, `FrameStitcher`, `CompositeBuffer`; 9 JVM tests |
 | Stitch range | Each frame appends only from the upper 55% of the usable height, which avoids repeats from bottom navigation bars, tab bars and floating buttons; the bottom region is appended once from the last frame |
 | Preview update | Replace `mBitmap` / `mBitmapDrawable` in `BitmapScreenshot` and put it back into `LongScreenshotData`; fall back to replacing `mPreview`'s drawable |
 | Saving | Use SystemUI's `ImageExporter` to save through MediaStore; on failure fall back to the module's own MediaStore save |
