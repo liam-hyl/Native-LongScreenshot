@@ -2,12 +2,14 @@
 
 package win.liamhui.longscreenshot;
 
+import android.graphics.Bitmap;
 import android.opengl.EGL14;
 import android.opengl.EGLConfig;
 import android.opengl.EGLContext;
 import android.opengl.EGLDisplay;
 import android.opengl.EGLSurface;
 import android.opengl.GLES20;
+import android.os.Build;
 
 /**
  * Probes the GPU limit that matters for saving long screenshots.
@@ -30,6 +32,9 @@ final class GpuLimits {
     private static final int MARGIN = 512;
 
     private static volatile int cachedTextureSize = -1;
+    private static volatile Bitmap.Config cachedFrameConfig;
+    private static volatile String cachedColorSpace;
+    private static volatile boolean frameLogged;
 
     private GpuLimits() {
     }
@@ -39,6 +44,49 @@ final class GpuLimits {
         int textureSize = maxTextureSize();
         int cap = textureSize - MARGIN;
         return Math.max(2048, cap);
+    }
+
+    /**
+     * Records the format of the first captured frame once per process and logs everything that
+     * differs between devices in one line: model, SDK, GPU texture limit, export cap, capture API,
+     * frame config and its color space.
+     */
+    static void noteFrame(Bitmap frame, String captureApi) {
+        if (frame == null) {
+            return;
+        }
+        synchronized (GpuLimits.class) {
+            if (frameLogged) {
+                return;
+            }
+            frameLogged = true;
+            cachedFrameConfig = frame.getConfig() == Bitmap.Config.RGB_565
+                    ? Bitmap.Config.RGB_565
+                    : Bitmap.Config.ARGB_8888;
+            cachedColorSpace = colorSpaceName(frame);
+            ModuleLog.i("device: " + Build.MANUFACTURER + " " + Build.MODEL
+                    + " (" + Build.DEVICE + ") sdk=" + Build.VERSION.SDK_INT
+                    + " gpuMaxTexture=" + maxTextureSize()
+                    + " maxStitchedHeight=" + maxExportHeight()
+                    + " api=" + captureApi
+                    + " frame=" + cachedFrameConfig
+                    + " cs=" + cachedColorSpace);
+        }
+    }
+
+    /** Bitmap config of the captured frames; {@code ARGB_8888} until the first frame is seen. */
+    static Bitmap.Config frameConfig() {
+        Bitmap.Config config = cachedFrameConfig;
+        return config != null ? config : Bitmap.Config.ARGB_8888;
+    }
+
+    private static String colorSpaceName(Bitmap bitmap) {
+        try {
+            android.graphics.ColorSpace space = bitmap.getColorSpace();
+            return space != null ? space.getName() : "null";
+        } catch (Throwable throwable) {
+            return "?";
+        }
     }
 
     static int maxTextureSize() {

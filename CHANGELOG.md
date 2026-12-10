@@ -12,8 +12,9 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   stitched image: the composite buffer used `RGB_565`, whose 5/6/5-bit channels push some light
   grays a few levels towards green. The composite buffer config now follows the captured frames
   (`ARGB_8888` for 8888 frames), and `RGB_565` is used only for 565 frames or when the 8888
-  allocation fails. The frame config, its color space and the chosen buffer config are logged
-  (`frame config=... colorSpace=...`, `composite buffer <w>x<h> ...`).
+  allocation fails. The first frame also produces a one-line device profile in the log: model,
+  SDK, `GL_MAX_TEXTURE_SIZE`, export cap, capture API, frame config and color space
+  (`device: ...`), followed by `composite buffer <w>x<h> ... (frames ...)`.
 
 ## [3.0.0] - 2026-12-05
 

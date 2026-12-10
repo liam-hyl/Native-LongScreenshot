@@ -42,6 +42,7 @@ final class ScreenCaptureApi {
     private Method asBitmap;
     private boolean ready;
     private String failure;
+    private String activeClass;
 
     /** Newest first: Android 17 renamed the internal class. */
     private static final String[] CAPTURE_CLASSES = new String[]{
@@ -61,6 +62,7 @@ final class ScreenCaptureApi {
             try {
                 bind(className);
                 ready = true;
+                activeClass = className;
                 ModuleLog.i("ScreenCaptureApi ready via " + className + " (IWindowManager="
                         + windowManager.getClass().getName() + ")");
                 return true;
@@ -72,6 +74,11 @@ final class ScreenCaptureApi {
         failure = String.valueOf(last);
         ModuleLog.e("ScreenCaptureApi init failed", last);
         return false;
+    }
+
+    /** Fully-qualified name of the capture class in use, or {@code "none"}. */
+    synchronized String activeClassName() {
+        return activeClass != null ? activeClass : "none";
     }
 
     /** Binds the CaptureArgs/Listener/captureDisplay triple of one {@code ScreenCapture*} class. */
