@@ -36,7 +36,7 @@
 | ROM | 状态 |
 |---|---|
 | LineageOS 24.x / 23.x / 22.x | 支持 |
-| 其它包含该补丁的 ROM | crDroid 13.x（分支 17.0）、Evolution X（cnb/bka）、PixelOS（seventeen）、RisingOS Revived（sixteen）、DerpFest（16/17）、AICP（w16.2）、BlissRoms（xylobium）。其他可运行 `bash tools/check-rom.sh` 检查构建 |
+| 其它包含该补丁的 ROM | crDroid 13.x、Evolution X 12.x、PixelOS 17.0、DerpFest 17.0、BlissRoms 20.2，以及 RisingOS Revived、AICP 等 LineageOS 衍生 ROM。具体构建可运行 `bash tools/check-rom.sh` 检查 |
 | 不包含该补丁的 AOSP/Pixel 系 ROM | 不支持，包括 YAAP、CalyxOS、GrapheneOS、AOSPA、LMODroid 16+ 和 Pixel 官方系统。这些 ROM 使用 AOSP 截图 chip；部分系统已有自己的滚动截屏功能 |
 | MIUI/HyperOS、One UI、ColorOS 等 | 不支持；模块不会注入按钮 |
 

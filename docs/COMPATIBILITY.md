@@ -78,15 +78,19 @@ LineageOS 24（开启 `click_partial_screenshot` 时）：
 | ROM | 分支 |
 |---|---|
 | LineageOS | lineage-24.0 |
-| crDroid | 17.0（crDroid 13.x，开关在 crDroid Settings → Buttons） |
-| Evolution X | cnb / bka（自带 LineageParts） |
-| PixelOS | seventeen（Settings 中未找到开关，见「尚未验证」） |
-| RisingOS Revived | sixteen（自带 LineageParts） |
-| DerpFest | 17 / 16 / 16.2，15（旧仓库） |
+| crDroid | 17.0 |
+| Evolution X | cnb、bka |
+| PixelOS | seventeen |
+| RisingOS Revived | sixteen |
+| DerpFest | 17、16.2、15 |
 | AICP | w16.2、v15.0 |
 | BlissRoms | xylobium |
-| LMODroid | fifteen-qpr2（A16 分支已无此补丁） |
+| LMODroid | fifteen-qpr2 |
 | 其它 | The Clover Project 17、Lunaris-AOSP 16.2、CaesiumOS、GenesisOS、SunOS 16.2、HaloUI、ResurrectedRemixOS rr-17.0、Yasvara yasvara-17.0、CharaROM、AstralOS、BataviaOS 17.0、Edith-AOSP 17.0、Project-PenguinOS、Project-NexOS |
+
+分支与发行版版本不是一回事：crDroid 13.x 对应分支 17.0；Evolution X 12.x 对应 cnb；PixelOS 17.0、DerpFest 17.0、BlissRoms 20.2 与分支同名。RisingOS Revived 和 AICP 只在 Android 16 分支上核查过，没有验证 Android 17 的源码。
+
+开关位置：crDroid 在 crDroid Settings → Buttons；Evolution X 和 RisingOS 自带 LineageParts；DerpFest 在 DerpFestParts 和 DerpFestSettings。PixelOS 的 Settings 里没找到开关，见「尚未验证」。LMODroid 的 A16 分支已经没有该补丁。
 
 GitHub 代码搜索显示，默认分支中包含 `BitmapScreenshot` 的系统源码仓库约 135 个，多数是 LineageOS 衍生仓库或从 LineageOS 拣选了该补丁。
 
@@ -95,14 +99,16 @@ GitHub 代码搜索显示，默认分支中包含 `BitmapScreenshot` 的系统�
 | ROM | 分支 |
 |---|---|
 | YAAP | seventeen |
-| AOSPA | calcite / main |
-| CalyxOS | android17（有 lineage-sdk 和 CalyxParts，框架没有局部截图路由） |
+| AOSPA | calcite、main |
+| CalyxOS | android17 |
 | GrapheneOS | 17-qpr2 |
 | LMODroid | android16-qpr2-release |
 | Neoteric-OS | cnb |
 | ArcvelleOS | vertex |
 | CipherOS | seventeen |
 | Pixel 官方、原生 AOSP | 17 |
+
+CalyxOS 有 lineage-sdk 和 CalyxParts，但框架没有局部截图路由。
 
 路径已变化、未计入统计的仓库：PixelBuilds、DumberOS、Project-Mist-OS、CYCLONE、Zendroid、IgnisOS、ProjectEverest。`/e/OS` 和 `iodéOS` 使用自建 GitLab，未验证。
 
