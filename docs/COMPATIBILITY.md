@@ -78,7 +78,7 @@ LineageOS 24（开启 `click_partial_screenshot` 时）：
 | ROM | 分支 |
 |---|---|
 | LineageOS | lineage-24.0 |
-| crDroid | 17.0（开关在 crDroid Settings → Buttons） |
+| crDroid | 17.0（crDroid 13.x，开关在 crDroid Settings → Buttons） |
 | Evolution X | cnb / bka（自带 LineageParts） |
 | PixelOS | seventeen（Settings 中未找到开关，见「尚未验证」） |
 | RisingOS Revived | sixteen（自带 LineageParts） |
